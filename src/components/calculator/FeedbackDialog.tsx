@@ -6,7 +6,7 @@ import { buttonClass, inputClass, labelClass, primaryButtonClass } from "./style
 
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; error: FeedbackError };
 
-/** «Запропонувати ідею» in the page footer: a short form, the letter goes to the site owner (ADR 0123). Rendered only when the server has the mail settings. */
+/** «Запропонувати ідею» in the page header right after help (ADR 0127, was the footer): a short form, the letter goes to the site owner (ADR 0123). Rendered only when the server has the mail settings. */
 export function FeedbackButton() {
   const { dict, lang } = useI18n();
   const t = dict.feedback;
