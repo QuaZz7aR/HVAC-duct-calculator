@@ -5,7 +5,7 @@ import { uk } from "@/lib/i18n/uk";
 
 const ok = { message: "Додати клапани", contact: "a@b.ua", website: "", lang: "uk", page: "/", elapsedMs: 5000 };
 
-describe("suggestions form (ADR 0120)", () => {
+describe("suggestions form (ADR 0123)", () => {
   it("is off without the key or the address", () => {
     expect(feedbackEnv({})).toBeUndefined();
     expect(feedbackEnv({ RESEND_API_KEY: "k" })).toBeUndefined();

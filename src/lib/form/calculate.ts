@@ -1,11 +1,11 @@
 import { airAtConditions } from '../calc/air';
-import { defaultConfig, type CalcConfig } from '../calc/config';
+import { defaultConfig, type CalcConfig, type InsulationMaterial } from '../calc/config';
 import { assembleSection } from '../calc/section';
 import { centerlineLength } from '../calc/sheet-area';
 import { metalArea } from '../calc/waste-factor';
 import { consumptionDiffers, metalConsumption } from '../calc/consumption';
 import { insulationArea, insulationList, type InsulationGroup, type InsulationItem } from '../calc/insulation';
-import { orderArea, orderList, type OrderLine } from '../calc/sheet-count';
+import { orderArea, orderList } from '../calc/sheet-count';
 import { sheetList } from '../calc/sheet-list';
 import { thickness, thicknessSize } from '../calc/thickness';
 import { fittingWarnings, type FittingWarning } from '../calc/warnings';
@@ -14,6 +14,7 @@ import { airInputSchema, createSchemas, validate } from '../validation';
 import { hasAllowance, isTap, kindFields, saddleKinds, type FormRow } from './fields';
 import type { FormIssue } from './messages';
 import { splitLength, type Pieces } from './pieces';
+import { steelTypes, toSteel, type SteelLine, type SteelType } from './steel';
 
 /** Raw text -> number. Accepts a decimal comma; empty -> undefined; anything else non-numeric -> NaN. */
 export function parseNumber(text: string | undefined): number | undefined {
@@ -29,6 +30,7 @@ export interface RowResult {
   fitting: Fitting;
   quantity: number;
   thicknessMm: number;
+  steel: SteelType; // ADR 0120, galvanized by default
   metalArea: number; // m2, one piece, waste factor included
   metalAreaTotal: number; // m2, times quantity
   metalConsumption: number; // m2, one piece, waste factor included: reducers at least the minimum length, tees without cut-outs (ADR 0042)
@@ -48,7 +50,7 @@ export type RowOutcome = { ok: true; result: RowResult } | { ok: false; id: numb
 export interface Calculation {
   air: { ok: true } | { ok: false; issues: FormIssue[] };
   rows: RowOutcome[];
-  sheetList: OrderLine[]; // per thickness, by metal consumption: consumption, consumption with the order margin, whole sheets
+  sheetList: SteelLine[]; // per steel (steelTypes order), then thickness, by metal consumption: consumption, consumption with the order margin, whole sheets
   totalMetalArea: number; // m2, times quantity, the actual area
   totalMetalConsumption: number; // m2, times quantity, the metal consumption (ADR 0042)
   totalMetalAreaToOrder: number; // m2, the metal consumption plus the order margin (config.order.marginPercent)
@@ -100,8 +102,8 @@ function parseRow(row: FormRow, schemas: ReturnType<typeof createSchemas>, confi
   if (Number.isNaN(zeta)) issues.push({ code: 'size.notFinite', path: ['zeta'] });
   else if (zeta < 0) issues.push({ code: 'coefficient.negative', path: ['zeta'] });
 
-  const code = row.insulation ?? '';
-  const material = code === '' ? null : (config.insulation.materials.find((m) => m.code === code) ?? null);
+  const code = (row.insulation ?? '').trim();
+  const material = code === '' ? null : insulationMaterial(code, config);
   if (code !== '' && !material) issues.push({ code: 'insulation.unknown', path: ['insulation'] });
 
   if (issues.length > 0 || !item.ok) return { ok: false as const, issues };
@@ -121,7 +123,7 @@ export function calculate(
 
   const schemas = createSchemas(config);
   const outcomes: RowOutcome[] = [];
-  const valid: { fitting: Fitting; quantity: number }[] = [];
+  const valid: { fitting: Fitting; quantity: number; steel: SteelType }[] = [];
   const insulatedItems: InsulationItem[] = [];
   let totalPressureDrop = 0;
   for (const row of rows) {
@@ -151,6 +153,7 @@ export function calculate(
           fitting: p.fitting,
           quantity: p.quantity,
           thicknessMm: thickness(thicknessSize(p.fitting), config),
+          steel: toSteel(row.steel),
           metalArea: area,
           metalAreaTotal: area * p.quantity,
           metalConsumption: used,
@@ -177,20 +180,26 @@ export function calculate(
         continue;
       }
       outcomes.push({ ok: true, result });
-      valid.push({ fitting: p.fitting, quantity: p.quantity });
+      valid.push({ fitting: p.fitting, quantity: p.quantity, steel: result.steel });
       if (p.material) insulatedItems.push({ fitting: p.fitting, quantity: p.quantity, material: p.material });
       if (result.lossesAvailable) totalPressureDrop += p.quantity * result.totalLoss;
     }
   }
 
-  const groups = sheetList(valid, config, metalConsumption);
-  const totalMetalConsumption = groups.reduce((sum, g) => sum + g.area, 0);
+  // one sheet list per steel, in steelTypes order; galvanized lines carry no steel so older projects read the same
+  const lines: SteelLine[] = steelTypes.flatMap((steel) => {
+    const items = valid.filter((v) => v.steel === steel);
+    if (items.length === 0) return [];
+    const list = orderList(sheetList(items, config, metalConsumption), config.order);
+    return steel === 'galvanized' ? list : list.map((l) => ({ ...l, steel }));
+  });
+  const totalMetalConsumption = lines.reduce((sum, g) => sum + g.area, 0);
   const totalMetalArea = valid.reduce((sum, v) => sum + v.quantity * metalArea(v.fitting, config), 0);
-  const insulation = insulationList(insulatedItems, config);
+  const insulation = insulationList(insulatedItems, withMaterials(config, insulatedItems.map((i) => i.material)));
   return {
     air: air.ok ? { ok: true } : { ok: false, issues: air.issues },
     rows: outcomes,
-    sheetList: orderList(groups, config.order),
+    sheetList: lines,
     totalMetalArea,
     totalMetalConsumption,
     totalMetalAreaToOrder: orderArea(totalMetalConsumption, config.order.marginPercent),
@@ -200,4 +209,31 @@ export function calculate(
     // rows blocked only by invalid air carry no issues of their own and are not counted
     skipped: outcomes.filter((o) => !o.ok && o.issues.length > 0).length,
   };
+}
+
+/** Largest layer thickness the form accepts, mm (ADR 0121). */
+export const maxInsulationMm = 200;
+
+/** Code of a typed external insulation thickness (ADR 0121): one list line per thickness. */
+export const externalCode = (thicknessMm: number) => `ext${thicknessMm}`;
+
+/**
+ * The row's insulation (ADR 0121): a typed thickness in mm («Зовнішній утеплювач», no material),
+ * or a legacy material code of `config.insulation.materials` (older saved rows and tests). Null = not valid.
+ */
+export function insulationMaterial(text: string, config: CalcConfig): InsulationMaterial | null {
+  const legacy = config.insulation.materials.find((m) => m.code === text);
+  if (legacy) return legacy;
+  const t = parseNumber(text);
+  return t !== undefined && t > 0 && t <= maxInsulationMm ? { code: externalCode(t), thicknessMm: t } : null;
+}
+
+/** The config's list plus the typed thicknesses, thinnest first, so `insulationList` keeps a line for each. */
+function withMaterials(config: CalcConfig, used: InsulationMaterial[]): CalcConfig {
+  const known = new Set(config.insulation.materials.map((m) => m.code));
+  const extra = new Map<string, InsulationMaterial>();
+  for (const m of used) if (!known.has(m.code)) extra.set(m.code, m);
+  if (extra.size === 0) return config;
+  const materials = [...config.insulation.materials, ...[...extra.values()].sort((a, b) => a.thicknessMm - b.thicknessMm)];
+  return { ...config, insulation: { ...config.insulation, materials } };
 }

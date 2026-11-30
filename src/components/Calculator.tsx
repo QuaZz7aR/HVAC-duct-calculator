@@ -25,7 +25,7 @@ import { PhoneActions } from "./calculator/PhoneActions";
 import { useCalculator } from "./calculator/useCalculator";
 import { useCardView } from "./calculator/useCardView";
 
-/** `feedback`: the server has the mail settings, so the suggestions form is shown (ADR 0120). */
+/** `feedback`: the server has the mail settings, so the suggestions form is shown (ADR 0123). */
 export function Calculator({ feedback = false }: { feedback?: boolean }) {
   return (
     <I18nProvider>

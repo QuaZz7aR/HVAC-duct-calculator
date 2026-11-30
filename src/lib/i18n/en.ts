@@ -96,6 +96,7 @@ export const en: Dictionary = {
     reducer: 'Reducers',
     cap: 'End caps',
     tap: 'Taps',
+    valve: 'Valves',
     tee: 'Tees',
     cross: 'Crosses',
     beta: 'Adapters, offsets (beta)',
@@ -173,6 +174,10 @@ export const en: Dictionary = {
     rectCap: { designation: 'Cap', name: 'Rectangular end cap' },
     roundTap: { designation: 'CTap', name: 'Circular tap' },
     rectTap: { designation: 'RTap', name: 'Rectangular tap' },
+    roundDamper: { designation: 'CDM', name: 'Circular damper' },
+    rectDamper: { designation: 'RDM', name: 'Rectangular damper' },
+    roundCheckValve: { designation: 'CCV', name: 'Circular check valve' },
+    rectCheckValve: { designation: 'RCV', name: 'Rectangular check valve' },
     roundElbow: { designation: 'CE', name: 'Circular elbow' },
     rectElbow: { designation: 'RE', name: 'Rectangular elbow' },
     roundReducer: { designation: 'CR', name: 'Circular reducer' },
@@ -250,24 +255,24 @@ export const en: Dictionary = {
     options: { 2: '2 (both ends)', 1: '1 (one end)', 0: '0 (no allowance)' },
   },
   insulation: {
-    field: 'Insulation',
-    none: 'No insulation',
-    materials: {
-      iz8: 'Izolon (PE foam) 8 mm',
-      kf10: 'Foil-faced rubber 10 mm',
-      kf13: 'Foil-faced rubber 13 mm',
-      kf30: 'Foil-faced rubber 30 mm',
-      mf30: 'Foil-faced mineral wool 30 mm',
-      mf50: 'Foil-faced mineral wool 50 mm',
-    },
+    field: 'External insulation, mm',
+    none: 'none',
+    // ADR 0121: one generic name, the user picks the material
+    name: (t: string) => `External insulation ${t} mm`,
     title: 'Insulation list (beta)',
-    material: 'Material',
+    material: 'Insulation',
     area: 'Area, m²',
-    empty: 'Pick insulation in a fitting card to see the area.',
+    empty: 'Type an insulation thickness in a fitting card to see the area.',
     note: 'Beta: outer surface area of the insulation (each cross-section size + 2 layer thicknesses), elbows with the cutting coefficient, end caps the end plate only. No order margin.',
+  },
+  steel: {
+    field: 'Steel',
+    info: 'Steel type of this part. The sheet list and the price are kept apart for each type. The thickness uses the same table for all for now.',
+    types: { galvanized: 'Galvanized', stainless: 'Stainless', black: 'Black (carbon)', painted: 'Pre-painted' },
   },
   sheetList: {
     title: 'Sheet metal by thickness',
+    steel: 'Steel',
     thickness: 'Thickness, mm',
     area: 'Metal consumption, m²',
     orderArea: 'To order, m²',
@@ -293,7 +298,7 @@ export const en: Dictionary = {
     'kind.unknown': 'Unknown fitting type',
     'input.unknownKey': 'Unexpected field',
     'input.invalid': 'Invalid data',
-    'insulation.unknown': 'Unknown insulation material',
+    'insulation.unknown': 'Insulation thickness: more than 0, up to 200 mm',
     'box.ends': 'Closed ends must be 0, 1 or 2',
     'box.partitions': 'Partitions: a whole number from 0',
     'box.openFaces': 'Open face: 0 or 1',
@@ -304,7 +309,7 @@ export const en: Dictionary = {
   warnings: {
     title: 'Warnings',
     'aspect.high': (value: string, limit: string) =>
-      `Aspect ratio ${value} (from ${limit}): this is not done in practice, check the sizes and the sheet thickness.`,
+      `The sides are in a ratio of ${value}:1. Preferably below ${limit}:1: check the sizes.`,
     'aspect.excessive': (value: string, limit: string) =>
       `Aspect ratio ${value} exceeds ${limit} (DBN V.2.5-67:2013, annex Ts). Better change the sizes.`,
     'size.overLimit': (value: string, limit: string) =>
@@ -324,7 +329,7 @@ export const en: Dictionary = {
       maxPiece: 'The straight is split into pieces of this length, to show how many to order. 0 turns splitting off. The area does not change.',
       length: 'Length of the fitting along its axis. A reducer may be left empty: then 300 mm.',
       quantity: 'How many identical fittings. The area totals are multiplied by it.',
-      insulation: 'Insulation material for this fitting. The area is the outer surface of the layer.',
+      insulation: 'Thickness of the external insulation, mm. Empty = no insulation.\nThe area is the outer surface of the layer. You choose the material yourself.',
       offset: 'How far the outlet axis is shifted from the inlet. On a rectangular offset the shift runs along side a₁. Beta: the walls follow the straight slant √(L² + H²).',
       ends: 'How many ends of the box are closed by an a₁ × b₁ plate. A closed box (adapter) = 2.\nSpigots (taps) are not part of the box area: add each one as a separate CTap or RTap fitting.',
       openFaces: 'One a₁ × L wall is left out of the area: the slot for a diffuser. Set by the import when the name mentions a slot diffuser. Preliminary rule (beta).',
@@ -438,7 +443,7 @@ export const en: Dictionary = {
       mode: '«Replace» removes the current cards, «Append» keeps them. Parts are added in file order.',
     },
   },
-  // suggestions form (ADR 0120): the letter goes to the site owner
+  // suggestions form (ADR 0123): the letter goes to the site owner
   feedback: {
     button: 'Suggest an idea',
     title: 'Your suggestion',

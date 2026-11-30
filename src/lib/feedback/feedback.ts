@@ -1,4 +1,4 @@
-// Suggestions form (ADR 0120): plain TS, no framework imports, so it is tested without a server.
+// Suggestions form (ADR 0123): plain TS, no framework imports, so it is tested without a server.
 // The route handler in `src/app/api/feedback/route.ts` wires it to Resend.
 
 /** Limits of the form. */

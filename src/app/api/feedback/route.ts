@@ -1,6 +1,6 @@
 import { buildEmail, createLimiter, feedbackEnv, parseFeedback, type FeedbackError } from "@/lib/feedback/feedback";
 
-// Suggestions form (ADR 0120): the letter goes through Resend's HTTP API, no SDK dependency.
+// Suggestions form (ADR 0123): the letter goes through Resend's HTTP API, no SDK dependency.
 const allow = createLimiter();
 const fail = (error: FeedbackError, status: number) => Response.json({ ok: false, error }, { status });
 
