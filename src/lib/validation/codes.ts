@@ -25,6 +25,7 @@ export const errorCodes = [
   'box.openFaces',
   'saddle.invalid',
   'offset.negative',
+  'equipment.openings',
   'skirt.negative',
 ] as const;
 

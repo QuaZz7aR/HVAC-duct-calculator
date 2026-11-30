@@ -131,6 +131,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0121](adr/0121-external-insulation-by-thickness.md) | Insulation is «Зовнішній утеплювач» + a typed thickness (0-200 mm), one list line per thickness; saved material codes migrate to their thickness | 2026-11-27 | Accepted |
 | [0124](adr/0124-cladding-over-insulation.md) | Cladding over the insulation of outdoor ducts (beta): per-row Так / Ні, area = outer surface of the insulation, one priced line | 2026-11-27 | Accepted (overlap `TODO(confirm)`) |
 | [0125](adr/0125-exhaust-hoods-beta.md) | Exhaust hoods ЗнП / ЗнК as a beta: reducer geometry over the height + rim, not insulated; import by codes only, «зонт» in a name stays a cap | 2026-11-27 | Accepted (beta) |
+| [0126](adr/0126-equipment-insulation-only.md) | «Обладнання»: casing L x B x H with round / rect openings, insulation only (outer layer surface minus openings), own block apart from the fittings | 2026-11-27 | Accepted (beta, `TODO(confirm)`) |
 | [0095](adr/0095-numbering-by-systems.md) | «Нумерація»: positions «система-№», empty only or all again, preview first | 2026-11-24 | Accepted |
 | [0122](adr/0122-dampers-and-check-valves.md) | Dampers and check valves (КДК, ПДК, КЗК, ПЗК): the casing counts as a short straight, group «Клапани», import by codes and words | 2026-11-27 | Accepted (casing length `TODO(confirm)`) |
 | [0123](adr/0123-suggestions-form.md) | Suggestions form in the footer, `POST /api/feedback` sends a letter through Resend (env `RESEND_API_KEY`, `FEEDBACK_TO`); hidden without them; honeypot + rate limit | 2026-11-27 | Accepted |
@@ -152,6 +153,7 @@ Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-
 Find them all with `grep -rn "TODO(confirm)" src`.
 | Where | What is unconfirmed |
 |---|---|
+| `calc/equipment.ts` `equipmentInsulationArea`, `form/equipment.ts` `newEquipment` | Equipment openings subtracted at their own size (not d + 2t); prefills 1500 x 800 x 600, two openings 400 x 300 (ADR 0126) |
 | `calc/config.ts` thickness | Default is the ДБН table (`dbnThickness`, engineer: "do it by ДБН", 2026-10-19). Open: sizes between the listed ones take the next larger listed size (our rule); fire-resistant ducts (>= 0.8 mm) are not modelled. `engineerThickness` (0.55 / 0.7 at 400 mm, confirmed 2026-10-16) is the selectable option; it keys rect by the equivalent diameter, as his template and orders (2026-11-16, [0041](adr/0041-engineer-table-by-equivalent-diameter-and-allowance-count.md)). His Пвр seems keyed by the width only: not followed, asked the owner. |
 | `calc/config.ts` order | Margin 20 % is "probably the margin for ordering metal" (engineer, unsure); the offered sheet sizes and the default 1250 x 2500 are not from a supplier. |
 | `calc/config.ts` wasteFactor | Factors 1.15 / 1.2 / 1.1 and their thresholds came from websites. Decided: elbows only, no normative source (Ш4); what they cover stays unconfirmed. Other kinds: `default` = the user's seam allowance (0 by default). Rect is keyed by equivalent diameter, thickness by larger side. |
@@ -185,6 +187,7 @@ Find them all with `grep -rn "TODO(confirm)" src`.
 ## Deferred
 
 - Suggestions form (ADR 0123): a shared rate-limit store or a captcha, only if spam appears.
+- Import of equipment rows (ПВУ, нагрівач, вентилятор) into the «Обладнання» block (ADR 0126).
 - `npm audit`: 5 high findings, one chain (`braces` <- `micromatch` <- `fast-glob` <- `@next/eslint-plugin-next` <- `eslint-config-next`), dev tooling only, nothing ships to the browser or the server. No non-breaking fix exists: `npm audit fix --force` would downgrade `eslint-config-next` to 14.2.35 (Next 16 here). Wait for a `eslint-config-next` release that updates `fast-glob`/`micromatch`; do not run `npm audit fix`.
 - eslint 9 -> 10: blocked upstream. `eslint-config-next` 16.3.8 itself allows `eslint >=9`, but the plugins it bundles (`eslint-plugin-react` 7.37.5, `eslint-plugin-import` 2.32.0, `eslint-plugin-jsx-a11y` 6.10.2, all at their latest releases) declare peers only up to `^9`. Retry when those publish eslint 10 support; do not force it with overrides.
 - Share the equivalent-diameter helper between `aero.ts` (m) and `waste-factor.ts` (mm).

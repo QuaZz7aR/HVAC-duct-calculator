@@ -14,6 +14,7 @@ import { airInputSchema, createSchemas, validate } from '../validation';
 import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FormRow } from './fields';
 import type { FormIssue } from './messages';
 import { splitLength, type Pieces } from './pieces';
+import type { EquipmentOutcome } from './equipment';
 import { steelTypes, toSteel, type SteelLine, type SteelType } from './steel';
 
 /** Raw text -> number. Accepts a decimal comma; empty -> undefined; anything else non-numeric -> NaN. */
@@ -60,6 +61,8 @@ export interface Calculation {
   totalCladdingArea: number; // m2, cladding over the insulation of all rows (ADR 0124)
   totalPressureDrop: number; // Pa, times quantity; rows with unavailable losses are left out
   skipped: number; // rows left out because of errors
+  equipment?: EquipmentOutcome[]; // equipment rows (ADR 0126), added by `addEquipment`; their insulation is in the list and the total above
+  equipmentSkipped?: number; // equipment rows left out because of errors
 }
 
 /** Form text -> validated core fitting plus the section inputs. */
@@ -243,7 +246,7 @@ export function insulationMaterial(text: string, config: CalcConfig): Insulation
 }
 
 /** The config's list plus the typed thicknesses, thinnest first, so `insulationList` keeps a line for each. */
-function withMaterials(config: CalcConfig, used: InsulationMaterial[]): CalcConfig {
+export function withMaterials(config: CalcConfig, used: InsulationMaterial[]): CalcConfig {
   const known = new Set(config.insulation.materials.map((m) => m.code));
   const extra = new Map<string, InsulationMaterial>();
   for (const m of used) if (!known.has(m.code)) extra.set(m.code, m);
