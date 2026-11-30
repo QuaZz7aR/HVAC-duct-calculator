@@ -113,6 +113,8 @@ export const en: Dictionary = {
     sectionUp: 'Move the section up',
     sectionDown: 'Move the section down',
   },
+  // medium view of a card (ADR 0128)
+  medium: { card: 'Medium view', all: 'All in medium view', allFull: 'All in full view', fold: 'Fold to a tile', quantity: 'n, pcs' },
   collapseCard: 'Fold',
   cardHasWarnings: 'This fitting has warnings',
   cardHasErrors: 'This fitting has errors',

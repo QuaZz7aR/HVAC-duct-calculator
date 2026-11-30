@@ -30,6 +30,9 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 - **Simple and advanced mode.** The simple mode (default) shows only sizes, quantity and the metal figures; the advanced mode adds the calculation settings, allowances, insulation and prices. The choice is remembered in the browser; hidden values still count.
 - **Start.** A new project opens empty: add fittings from the side panel or import a specification; the project is kept in your browser.
 - **Sketches.** Each fitting card shows a thumbnail of its isometric sketch; a click opens the full sketch with the dimension letters used in the form.
+- **Three card views.** A fitting shows as the full card, a medium tile (larger sketch, the main sizes and quantity editable in place, one or two per row) or a small tile; per card or all at once.
+
+![Fittings in the medium view, two per row](docs/images/desktop-medium.png)
 
 | Fittings folded into tiles, with the results table | Totals, metal and insulation lists with prices |
 |---|---|

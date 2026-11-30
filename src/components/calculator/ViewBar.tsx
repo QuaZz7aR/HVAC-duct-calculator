@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useI18n } from "@/components/i18n";
-import { ColumnsIcon, FoldIcon, SketchesIcon } from "./ViewIcons";
+import { ColumnsIcon, FoldIcon, MediumIcon, SketchesIcon } from "./ViewIcons";
 import { buttonClass } from "./styles";
 import type { CardView } from "./useCardView";
 
@@ -24,6 +24,12 @@ export function ViewBar({ view, twoColumns = false, onColumns, children }: { vie
           <FoldIcon folded={view.allFolded} className="h-4 w-6 text-accent" />
           {view.allFolded ? dict.palette.expandCards : dict.palette.collapseCards}
         </button>
+        {view.setAllMedium && (
+          <button type="button" onClick={() => view.setAllMedium?.(!view.allMedium)} aria-pressed={!!view.allMedium} className={action}>
+            <MediumIcon className="h-4 w-6 text-accent" />
+            {view.allMedium ? dict.medium.allFull : dict.medium.all}
+          </button>
+        )}
         {onColumns && (
           <button type="button" onClick={() => onColumns(!twoColumns)} aria-pressed={twoColumns} className={`${action} hidden xl:inline-flex`}>
             <ColumnsIcon two={!twoColumns} className="h-4 w-6 text-accent" />

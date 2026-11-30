@@ -98,8 +98,9 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
   const tileColumns = twoColumns
     ? `grid grid-flow-col gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${rowsAt} xl:[grid-template-rows:repeat(var(--r4),auto)]`
     : `grid grid-flow-col gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-6 ${rowsAt} xl:[grid-template-rows:repeat(var(--r4),auto)] min-[1800px]:[grid-template-rows:repeat(var(--r6),auto)]`;
-  const mv = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("mv") : null;
-  const mvCols = mv === "a" ? "grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3 grid-cols-1 lg:grid-cols-2 min-[1800px]:grid-cols-3";
+  // medium tiles (ADR 0128): one per row, or two in the two-column mode
+  const mediumGrid = twoColumns ? "grid gap-3 grid-cols-1 lg:grid-cols-2" : "grid gap-3 grid-cols-1";
+  const modeOf = (id: number) => view.mode?.(id) ?? (isFolded(id) ? "tile" : "full");
   const rowVars = (n: number) => Object.fromEntries([1, 2, 3, 4, 6].map((c) => [`--r${c}`, Math.ceil(n / c)])) as React.CSSProperties;
   const tile = (node: React.ReactNode, key: number) => <div key={key} className="min-w-0 [&>*]:h-full">{node}</div>;
 
@@ -232,6 +233,9 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
       justAdded={row.id === lastAddedId}
       showSketch={sketchOpen(row.id)}
       collapsed={isFolded(row.id)}
+      medium={modeOf(row.id) === "medium"}
+      onMedium={view.setModeMany && (() => view.setModeMany?.([row.id], "medium"))}
+      onTile={view.setModeMany && (() => view.setModeMany?.([row.id], "tile"))}
       half={twoColumns}
       onToggleSketch={() => view.toggleSketch(row.id)}
       onToggleCollapsed={() => view.toggleFolded(row.id)}
@@ -243,7 +247,10 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
       onClone={() => {
         // the copy opens in its original's view (folded tile or full card, sketch open or closed)
         const copyId = onClone(row.id);
-        if (isFolded(row.id)) setFoldedMany([copyId], true);
+        if (isFolded(row.id)) {
+          if (view.setModeMany) view.setModeMany([copyId], modeOf(row.id));
+          else setFoldedMany([copyId], true);
+        }
         if (sketchOpen(row.id) !== sketchOpen(copyId)) view.toggleSketch(copyId);
       }}
       onRemove={() => onRemove(row.id)}
@@ -287,8 +294,8 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
           // folded tiles run down its columns, open cards fill its grid (ADRs 0070, 0091)
           const single = (k: number) => runs[k]?.items.length === 1;
           if (single(r)) {
-            const folded = isFolded(items[0].row.id);
-            const same = (k: number) => single(k) && isFolded(runs[k].items[0].row.id) === folded;
+            const mode = modeOf(items[0].row.id);
+            const same = (k: number) => single(k) && modeOf(runs[k].items[0].row.id) === mode;
             if (same(r - 1)) return null;
             let end = r;
             while (same(end + 1)) end++;
@@ -296,8 +303,10 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
             return (
               <div key={`singles-${items[0].row.id}`} className="section-end singles-frame col-span-full my-2 space-y-3 rounded-lg border p-3 pb-4">
                 <h3 className="text-sm font-medium text-muted">{dict.singlesTitle} <span>× {stretch.length}</span></h3>
-                {folded ? (
-                  <div className={mv ? mvCols : tileColumns} style={rowVars(stretch.length)}>{stretch.map((x) => tile(card(x.row, x.index), x.row.id))}</div>
+                {mode === "medium" ? (
+                  <div className={mediumGrid}>{stretch.map((x) => tile(card(x.row, x.index), x.row.id))}</div>
+                ) : mode === "tile" ? (
+                  <div className={tileColumns} style={rowVars(stretch.length)}>{stretch.map((x) => tile(card(x.row, x.index), x.row.id))}</div>
                 ) : (
                   <div className={gridClass}>{stretch.map((x) => card(x.row, x.index))}</div>
                 )}
@@ -359,8 +368,16 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
                 </button>
                 </div>
               </div>
-              {groupFolded ? (
-                <div className={mv ? mvCols : tileColumns} style={rowVars(items.length)}>{items.map(({ row, index }) => tile(card(row, index), row.id))}</div>
+              {items.every((i) => modeOf(i.row.id) === "medium") ? (
+                <div className={mediumGrid}>{items.map(({ row, index }) => tile(card(row, index), row.id))}</div>
+              ) : items.every((i) => modeOf(i.row.id) === "tile") ? (
+                <div className={tileColumns} style={rowVars(items.length)}>{items.map(({ row, index }) => tile(card(row, index), row.id))}</div>
+              ) : groupFolded ? (
+                // a mix of medium and small tiles: one column of medium tiles, the small ones in the tile grid below
+                <div className="space-y-3">
+                  <div className={mediumGrid}>{items.filter((i) => modeOf(i.row.id) === "medium").map(({ row, index }) => tile(card(row, index), row.id))}</div>
+                  <div className={tileColumns} style={rowVars(items.filter((i) => modeOf(i.row.id) === "tile").length)}>{items.filter((i) => modeOf(i.row.id) === "tile").map(({ row, index }) => tile(card(row, index), row.id))}</div>
+                </div>
               ) : (
                 <div className={gridClass}>{items.map(({ row, index }) => card(row, index))}</div>
               )}

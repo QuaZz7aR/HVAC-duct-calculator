@@ -73,3 +73,14 @@ export function TrashIcon({ className = "h-4 w-4" }: { className?: string }) {
     </svg>
   );
 }
+
+/** A card with a sketch box and two input lines: the medium view (ADR 0128). */
+export function MediumIcon({ className = "h-4 w-5" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={1.6} className={className}>
+      <rect x="1.5" y="2" width="21" height="12" rx="1.5" />
+      <rect x="4" y="4.5" width="6" height="7" rx="0.8" />
+      <path d="M13 6h7M13 10h5" />
+    </svg>
+  );
+}
