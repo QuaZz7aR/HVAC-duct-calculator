@@ -277,7 +277,7 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
         </div>
       </div>
       {/* desktop: a bar of only the view toggles sticks to the top (ADR 0088); below the rail's z-30, so the add list still opens over it */}
-      {listRows.length > 0 && <ViewBar view={view} twoColumns={twoColumns} onColumns={onColumns}>{onNumber && <NumberSystems rows={listRows} onNumber={onNumber} />}{onClear && <ClearAll count={listRows.length} onClear={onClear} />}</ViewBar>}
+      {listRows.length > 0 && <ViewBar view={view} twoColumns={twoColumns} onColumns={onColumns} compactActions={<>{onNumber && <NumberSystems rows={listRows} onNumber={onNumber} compact />}{onClear && <ClearAll count={listRows.length} onClear={onClear} compact />}</>}>{onNumber && <NumberSystems rows={listRows} onNumber={onNumber} />}{onClear && <ClearAll count={listRows.length} onClear={onClear} />}</ViewBar>}
       {/* a new project starts empty (ADR 0110): say where fittings come from */}
       {listRows.length === 0 && (
         <div className="rounded-lg border-2 border-dashed border-accent/35 p-6 text-center">
