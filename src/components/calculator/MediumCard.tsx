@@ -47,7 +47,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
   const { dict } = useI18n();
   const btn = "!h-8 !w-9 !p-0 inline-flex items-center justify-center";
   const input = (key: string, label: string, title: string, value: string, onChange: (v: string) => void, placeholder?: string) => (
-    <label key={key} className="flex w-[4.5rem] flex-col" title={title}>
+    <label key={key} className="flex w-[4.5rem] flex-col sm:w-auto sm:min-w-0 sm:max-w-[4.5rem] sm:flex-1" title={title}>
       <span className="text-xs text-muted">{subs(label)}</span>
       <input className="h-8 w-full rounded-md border border-line bg-background px-2 font-mono text-sm" inputMode="decimal" aria-label={title} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -73,19 +73,19 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
   return (
     <div id={`fitting-${row.id}`} {...dropTarget} className={`${cardClass} col-span-full flex gap-3 !p-3 scroll-mt-16 lg:scroll-mt-24 ${justAdded ? "flash-card" : ""} ${dragging ? "!border-2 !border-dashed !border-accent bg-accent-soft opacity-60 pointer-events-none" : ""}`}>
       <div className="hidden items-center gap-1 sm:flex">{handle}{thumb("h-20 w-28")}</div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex items-center gap-2 sm:items-start">
+      {/* from sm: the name on top and the inputs at the bottom span exactly the sketch's height */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:h-20 sm:justify-between sm:gap-0 sm:self-center">
+        <div className="flex items-center gap-2">
           <span className="flex items-center gap-2 sm:hidden">{handle}{thumb("h-16 w-24")}</span>
-          <span className="min-w-0 flex-1 text-sm font-medium leading-tight sm:pt-1">
+          <span className="min-w-0 flex-1 text-sm font-medium leading-tight">
             {outcome && !outcome.ok && <span className="mr-1 text-red-600 dark:text-red-400" aria-label={dict.cardHasErrors} title={dict.cardHasErrors}>⚠</span>}
             <span className="text-muted">{position}.</span> {kindTitle(row.kind, dict)}
             {row.noSizes && <span className={warn} title={dict.import.noSizes}>⚠ {dict.import.noSizesShort}</span>}
             {row.joinedLines && <span className={warn} title={dict.import.joined(row.joinedLines)}>⚠ {dict.import.joinedShort(row.joinedLines)}</span>}
             {row.sizeConflicts && row.sizeConflicts.length > 0 && <span className={warn}>⚠ {dict.import.conflictShort(row.sizeConflicts.length)}</span>}
           </span>
-          <span className="hidden sm:block">{buttons}</span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
           {mediumFields(row.kind).map((f) =>
             input(f.key, dict.symbols[symbolOf[f.key]!] + (f.key === "angle" ? "°" : ""), dict.fields[f.key], row.values[f.key] ?? "", (v) => onValueChange(f.key, v), f.optional ? String(defaultConfig.reducerLengthMm) : undefined),
           )}
@@ -93,6 +93,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
         </div>
         <div className="flex justify-end sm:hidden">{buttons}</div>
       </div>
+      <div className="hidden self-center sm:block">{buttons}</div>
     </div>
   );
 }
