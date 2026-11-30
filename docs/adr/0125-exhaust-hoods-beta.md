@@ -1,4 +1,4 @@
-# 0120. Exhaust hoods (зонт) as a beta from open formulas
+# 0125. Exhaust hoods (зонт) as a beta from open formulas
 
 Status: Accepted (beta)
 Date: 2026-11-27

@@ -11,7 +11,7 @@ const hood = (over: Partial<FormRow> = {}): FormRow => ({
   ...over,
 });
 
-describe('exhaust hood in the form (BETA, ADR 0120)', () => {
+describe('exhaust hood in the form (BETA, ADR 0125)', () => {
   it('has a rim field prefilled with 0 and no insulation', () => {
     expect(kindFields.rectHood.find((f) => f.key === 'skirt')?.initial).toBe('0');
     expect(noInsulation.has('rectHood') && noInsulation.has('rectHoodRoundStub')).toBe(true);

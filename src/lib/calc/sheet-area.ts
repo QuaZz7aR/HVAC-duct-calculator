@@ -7,7 +7,11 @@ import { degToRad, mmToM } from './units';
 export function developedLength(f: Fitting): number {
   switch (f.kind) {
     case 'roundStraight':
+    case 'roundDamper':
+    case 'roundCheckValve':
     case 'rectStraight':
+    case 'rectDamper':
+    case 'rectCheckValve':
     case 'roundCap':
     case 'rectCap':
     case 'roundTap':
@@ -22,13 +26,13 @@ export function developedLength(f: Fitting): number {
     case 'rectToRoundReducer':
     case 'rectHoodRoundStub':
       // Area-equivalent length (transition area / mean perimeter), like rectReducer; allowance strips at the counted ends.
-      // A hood with a round stub (BETA, ADR 0120) is the same transition; its rim is added in sheetArea.
+      // A hood with a round stub (BETA, ADR 0125) is the same transition; its rim is added in sheetArea.
       return rectToRoundArea(f) / rectToRoundMeanPerimeter(f) + allowanceLength(f);
     case 'rectReducer':
     case 'rectHood':
       // Area-equivalent length (total face area / mean perimeter), NOT a physical edge length: there is no single slant.
       // Top/bottom trapezoids slope by (H - h) / 2, side trapezoids by (W - w) / 2; allowance strips at the counted ends.
-      // A hood (BETA, ADR 0120) is the same pyramid frustum standing on its open bottom; its rim is added in sheetArea.
+      // A hood (BETA, ADR 0125) is the same pyramid frustum standing on its open bottom; its rim is added in sheetArea.
       return rectFrustumArea(f) / rectFrustumPerimeter(f) + allowanceLength(f);
     case 'roundReducer': {
       // cone generatrix (slant height) plus the connection allowance at each counted end
@@ -66,6 +70,8 @@ export function developedLength(f: Fitting): number {
 export function sheetArea(f: Fitting): number {
   switch (f.kind) {
     case 'roundStraight':
+    case 'roundDamper':
+    case 'roundCheckValve':
       // cylinder wall: circumference x developed length
       return Math.PI * mmToM(f.diameter) * developedLength(f);
     case 'roundTap':
@@ -73,6 +79,8 @@ export function sheetArea(f: Fitting): number {
       return Math.PI * mmToM(f.diameter) * developedLength(f)
         + (f.mainDiameter ? roundSaddle(mmToM(f.mainDiameter) / 2, mmToM(f.diameter) / 2) : 0);
     case 'rectStraight':
+    case 'rectDamper':
+    case 'rectCheckValve':
       // four walls: perimeter x developed length
       return 2 * (mmToM(f.width) + mmToM(f.height)) * developedLength(f);
     case 'rectTap':
@@ -98,10 +106,10 @@ export function sheetArea(f: Fitting): number {
       // four trapezoid faces + allowance strips: mean perimeter x area-equivalent developed length
       return rectFrustumPerimeter(f) * developedLength(f);
     case 'rectHood':
-      // BETA, ADR 0120: four trapezoid faces + allowance strips, plus the vertical rim: bottom perimeter x skirt (the bottom stays open)
+      // BETA, ADR 0125: four trapezoid faces + allowance strips, plus the vertical rim: bottom perimeter x skirt (the bottom stays open)
       return rectFrustumPerimeter(f) * developedLength(f) + hoodRim(f);
     case 'rectHoodRoundStub':
-      // BETA, ADR 0120: rect-to-round transition + allowance strips, plus the vertical rim (the bottom stays open)
+      // BETA, ADR 0125: rect-to-round transition + allowance strips, plus the vertical rim (the bottom stays open)
       return rectToRoundMeanPerimeter(f) * developedLength(f) + hoodRim(f);
     case 'roundReducer':
       // frustum surface: mean circumference x developed length (cone wall + allowance strips at both ends)
@@ -139,7 +147,11 @@ export function sheetArea(f: Fitting): number {
 export function centerlineLength(f: Fitting): number {
   switch (f.kind) {
     case 'roundStraight':
+    case 'roundDamper':
+    case 'roundCheckValve':
     case 'rectStraight':
+    case 'rectDamper':
+    case 'rectCheckValve':
       return mmToM(f.length);
     case 'roundCap':
     case 'rectCap':

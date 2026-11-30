@@ -42,6 +42,10 @@ export function createSchemas(config: CalcConfig) {
     [
       obj({ kind: z.literal('roundStraight'), diameter: size(), length: size() }),
       obj({ kind: z.literal('rectStraight'), width: size(), height: size(), length: size() }),
+      obj({ kind: z.literal('roundDamper'), diameter: size(), length: size() }),
+      obj({ kind: z.literal('rectDamper'), width: size(), height: size(), length: size() }),
+      obj({ kind: z.literal('roundCheckValve'), diameter: size(), length: size() }),
+      obj({ kind: z.literal('rectCheckValve'), width: size(), height: size(), length: size() }),
       obj({ kind: z.literal('roundCap'), diameter: size(), length: size() }),
       obj({ kind: z.literal('rectCap'), width: size(), height: size(), length: size() }),
       obj({ kind: z.literal('roundTap'), diameter: size(), length: size(), mainDiameter: size().optional() }),
@@ -73,7 +77,7 @@ export function createSchemas(config: CalcConfig) {
         allowance: allowance(),
         allowanceCount: allowanceCount(),
       }),
-      // BETA, ADR 0120: exhaust hoods; `length` is the height of the pyramid, `skirt` the rim under it
+      // BETA, ADR 0125: exhaust hoods; `length` is the height of the pyramid, `skirt` the rim under it
       obj({
         kind: z.literal('rectHood'),
         width: size(),

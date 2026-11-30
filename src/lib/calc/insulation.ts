@@ -12,11 +12,15 @@ export function insulated(f: Fitting, t: number): Fitting {
   const d = 2 * t;
   switch (f.kind) {
     case 'roundStraight':
+    case 'roundDamper':
+    case 'roundCheckValve':
     case 'roundCap':
     case 'roundTap':
     case 'roundOffset':
       return { ...f, diameter: f.diameter + d };
     case 'rectStraight':
+    case 'rectDamper':
+    case 'rectCheckValve':
     case 'rectCap':
     case 'rectTap':
     case 'rectBox':
@@ -42,7 +46,7 @@ export function insulated(f: Fitting, t: number): Fitting {
       return { ...f, diameter: f.diameter + d, branchWidth: f.branchWidth + d, branchHeight: f.branchHeight + d };
     case 'rectHood':
     case 'rectHoodRoundStub':
-      // BETA, ADR 0120: a hood hangs in the room and is not insulated; the form never asks for it
+      // BETA, ADR 0125: a hood hangs in the room and is not insulated; the form never asks for it
       throw new Error(`a hood is not insulated: ${f.kind}`);
     case 'rectTee':
     case 'rectCross':
@@ -78,6 +82,14 @@ export function insulationArea(f: Fitting, t: number, config: CalcConfig): numbe
     default:
       return sheetArea(outer);
   }
+}
+
+/**
+ * Cladding of one piece in m2 (outdoor ducts, ADR 0124): a sheet over the insulation, so the same outer surface of the layer
+ * (`insulationArea`, one geometry for both) plus the configured overlap.
+ */
+export function claddingArea(f: Fitting, t: number, config: CalcConfig): number {
+  return insulationArea(f, t, config) * (1 + config.cladding.overlapPercent / 100);
 }
 
 /** One insulation line of the input: a fitting, how many, and its material. */
