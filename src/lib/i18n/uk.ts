@@ -134,6 +134,7 @@ export const uk = {
     sectionUp: 'Розділ вище',
     sectionDown: 'Розділ нижче',
   },
+  view: { mode: 'Вигляд', columns: 'Колонки', sketches: 'Схеми' },
   // medium view of a card (ADR 0128)
   medium: { card: 'Середній вигляд', all: 'Усі середнім виглядом', allFull: 'Повний вигляд усіх', fold: 'Згорнути в плитку', quantity: 'n, шт' },
   collapseCard: 'Згорнути',

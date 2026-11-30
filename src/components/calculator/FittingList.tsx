@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronIcon } from "./ViewIcons";
 import type { RowOutcome } from "@/lib/form/calculate";
 import type { FieldKey, FittingKind, FormRow } from "@/lib/form/fields";
 import { useI18n } from "@/components/i18n";
@@ -234,8 +233,6 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
       showSketch={sketchOpen(row.id)}
       collapsed={isFolded(row.id)}
       medium={modeOf(row.id) === "medium"}
-      onMedium={view.setModeMany && (() => view.setModeMany?.([row.id], "medium"))}
-      onTile={view.setModeMany && (() => view.setModeMany?.([row.id], "tile"))}
       half={twoColumns}
       onToggleSketch={() => view.toggleSketch(row.id)}
       onToggleCollapsed={() => view.toggleFolded(row.id)}
@@ -357,15 +354,6 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
                 <button type="button" className={`${buttonClass} shrink-0 !px-2 !py-1 disabled:cursor-default disabled:opacity-40`} disabled={prev === undefined} onClick={() => moveSection(prev)} aria-label={dict.order.sectionUp} title={dict.order.sectionUp}>↑</button>
                 <button type="button" className={`${buttonClass} shrink-0 !px-2 !py-1 disabled:cursor-default disabled:opacity-40`} disabled={next === undefined} onClick={() => moveSection(next)} aria-label={dict.order.sectionDown} title={dict.order.sectionDown}>↓</button>
                 </div>
-                <button
-                  type="button"
-                  className={`${buttonClass} !px-2 !py-1`}
-                  aria-label={groupFolded ? dict.expandGroup : dict.collapseGroup}
-                  title={groupFolded ? dict.expandGroup : dict.collapseGroup}
-                  onClick={() => setFoldedMany(items.map((i) => i.row.id), !groupFolded)}
-                >
-                  <ChevronIcon down={groupFolded} />
-                </button>
                 </div>
               </div>
               {items.every((i) => modeOf(i.row.id) === "medium") ? (

@@ -5,8 +5,8 @@ import { useI18n } from "@/components/i18n";
 import type { Dictionary } from "@/lib/i18n/uk";
 import { kindTitle } from "./format";
 import { FittingSketch } from "./FittingSketch";
-import { ChevronIcon, CloneIcon, TrashIcon } from "./ViewIcons";
-import { buttonClass, cardClass, dangerButtonClass, foldButtonClass } from "./styles";
+import { CloneIcon, TrashIcon } from "./ViewIcons";
+import { buttonClass, cardClass, dangerButtonClass } from "./styles";
 import { subs } from "./subscripts";
 
 /** The size fields a medium tile shows, by the letter of the sketch; the rest (allowance, max piece, ends...) stay in the full card. */
@@ -30,8 +30,6 @@ interface Props {
   justAdded: boolean;
   dragging?: boolean;
   dropTarget: { onDragOver: () => void };
-  onExpand: () => void;
-  onTile: () => void;
   onMove: (step: number) => void;
   onClone: () => void;
   onRemove: () => void;
@@ -43,7 +41,7 @@ interface Props {
  * Medium view of a card (ADR 0128): a larger sketch, the name, the main size inputs and the quantity, editable in place;
  * buttons in two rows as on the open card. The full name of each input is its title.
  */
-export function MediumCard({ row, position, first, last, outcome, handle, justAdded, dragging, dropTarget, onExpand, onTile, onMove, onClone, onRemove, onValueChange, onQuantity }: Props) {
+export function MediumCard({ row, position, first, last, outcome, handle, justAdded, dragging, dropTarget, onMove, onClone, onRemove, onValueChange, onQuantity }: Props) {
   const { dict } = useI18n();
   const btn = "!h-8 !w-9 !p-0 inline-flex items-center justify-center";
   const input = (key: string, label: string, title: string, value: string, onChange: (v: string) => void, placeholder?: string) => (
@@ -53,18 +51,16 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
     </label>
   );
   const thumb = (size: string) => (
-    <button type="button" onClick={onExpand} className={`${size} shrink-0 rounded-md border border-line bg-background p-1 hover:border-accent`} aria-label={dict.expandCard} title={dict.expandCard}>
+    <div className={`${size} shrink-0 rounded-md border border-line bg-background p-1`}>
       <FittingSketch kind={row.kind} view="iso" thumb />
-    </button>
+    </div>
   );
   const disabled = "disabled:cursor-default disabled:opacity-40";
-  // two rows as on the open card (ADR 0080): open and move on top, fold to a tile, clone and remove below
+  // two rows as on the open card (ADR 0080): move on top, clone and remove below; the view changes for all cards in the view bar
   const buttons = (
-    <div className="grid shrink-0 grid-cols-6 gap-1 sm:grid-cols-3">
-      <button type="button" className={`${foldButtonClass} ${btn}`} onClick={onExpand} aria-label={dict.expandCard} title={dict.expandCard}><ChevronIcon down /></button>
+    <div className="grid shrink-0 grid-cols-4 gap-1 sm:grid-cols-2">
       <button type="button" className={`${buttonClass} ${btn} ${disabled}`} disabled={first} onClick={() => onMove(-1)} aria-label={dict.order.up} title={dict.order.up}>↑</button>
       <button type="button" className={`${buttonClass} ${btn} ${disabled}`} disabled={last} onClick={() => onMove(1)} aria-label={dict.order.down} title={dict.order.down}>↓</button>
-      <button type="button" className={`${buttonClass} ${btn}`} onClick={onTile} aria-label={dict.medium.fold} title={dict.medium.fold}><ChevronIcon /></button>
       <button type="button" className={`${buttonClass} ${btn}`} onClick={onClone} aria-label={dict.cloneItem} title={dict.cloneItem}><CloneIcon /></button>
       <button type="button" className={`${dangerButtonClass} ${btn}`} onClick={onRemove} aria-label={dict.removeItem} title={dict.removeItem}><TrashIcon /></button>
     </div>
