@@ -59,7 +59,11 @@ function CalculatorPage({ feedback }: { feedback: boolean }) {
               <h1 className="text-2xl font-semibold">{dict.appTitle}</h1>
             </div>
             {/* desktop: help in plain sight beside the title, so a new user sees it first (ADR 0106); the phone has the round «?» on the right */}
-            <div className="print-hide hidden lg:block"><HelpButton variant="prominent" /></div>
+            {/* the suggestions button stands right after help with a small gap, on the phone alone beside the title (ADR 0127) */}
+            <div className="print-hide flex items-center gap-3">
+              <div className="hidden lg:block"><HelpButton variant="prominent" /></div>
+              {feedback && <FeedbackButton />}
+            </div>
           </div>
         </header>
         {/* phone: one sticky bar: mode, numbering, clear all and the «☰» menu (import, export, language, theme, accent; ADRs 0106, 0108, 0117). Desktop: all in the rail (ADRs 0048, 0089) */}
@@ -120,7 +124,6 @@ function CalculatorPage({ feedback }: { feedback: boolean }) {
         </div>
 
         <footer className="space-y-3 text-xs text-muted">
-          {feedback && <FeedbackButton />}
           <p>{dict.footer}</p>
         </footer>
       </main>
