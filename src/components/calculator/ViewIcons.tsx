@@ -84,3 +84,23 @@ export function MediumIcon({ className = "h-4 w-5" }: { className?: string }) {
     </svg>
   );
 }
+
+/** A full card: sketch box and four input lines. */
+export function FullIcon({ className = "h-4 w-5" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={1.6} className={className}>
+      <rect x="3" y="1" width="18" height="14" rx="1.5" />
+      <path d="M6 5h5M6 8h12M6 11h12" />
+    </svg>
+  );
+}
+
+/** Small tiles: a grid of six. */
+export function TilesIcon({ className = "h-4 w-5" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={1.6} className={className}>
+      <rect x="2" y="2" width="6" height="5" rx="1" /><rect x="9" y="2" width="6" height="5" rx="1" /><rect x="16" y="2" width="6" height="5" rx="1" />
+      <rect x="2" y="9" width="6" height="5" rx="1" /><rect x="9" y="9" width="6" height="5" rx="1" /><rect x="16" y="9" width="6" height="5" rx="1" />
+    </svg>
+  );
+}
