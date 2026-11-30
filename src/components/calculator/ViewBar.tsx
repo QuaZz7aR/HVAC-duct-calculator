@@ -24,11 +24,12 @@ export function ViewBar({ view, twoColumns = false, onColumns, children }: { vie
     </div>
   );
   const labelled = (text: string, node: ReactNode) => <span className="inline-flex items-center gap-2"><span className="text-sm text-muted">{text}</span>{node}</span>;
-  const divider = <span aria-hidden="true" className="h-6 w-px bg-line" />;
+  // full-height lines like the rail's group borders
+  const divider = <span aria-hidden="true" className="-my-2 w-px self-stretch bg-line" />;
   // one thin bar: labelled icon groups split by dividers, then numbering and clear-all a little apart (ADR 0128)
   return (
     <div className="sticky top-0 z-20 -mt-2 hidden bg-background pt-3 pb-1 lg:block">
-      <div role="group" aria-label={dict.palette.viewTitle} className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-panel px-3 py-2 shadow-md shadow-black/20">
+      <div role="group" aria-label={dict.palette.viewTitle} className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-bar px-3 py-2 shadow-md shadow-black/20">
         {labelled(dict.view.mode, modeSeg)}
         {onColumns && (
           <span className="hidden items-center gap-4 xl:inline-flex">
@@ -47,7 +48,7 @@ export function ViewBar({ view, twoColumns = false, onColumns, children }: { vie
             {seg(view.allSketchesOpen, view.allSketchesOpen ? dict.hideAllSketches : dict.showAllSketches, () => view.setAllSketches(!view.allSketchesOpen), <SketchesIcon crossed={false} className={ic} />)}
           </div>
         ))}
-        {children && <span className="ml-4 flex items-center gap-2">{children}</span>}
+        {children && <>{divider}<span className="flex items-center gap-2">{children}</span></>}
       </div>
     </div>
   );
