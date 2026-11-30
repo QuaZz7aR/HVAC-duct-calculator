@@ -98,6 +98,8 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
   const tileColumns = twoColumns
     ? `grid grid-flow-col gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${rowsAt} xl:[grid-template-rows:repeat(var(--r4),auto)]`
     : `grid grid-flow-col gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1800px]:grid-cols-6 ${rowsAt} xl:[grid-template-rows:repeat(var(--r4),auto)] min-[1800px]:[grid-template-rows:repeat(var(--r6),auto)]`;
+  const mv = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("mv") : null;
+  const mvCols = mv === "a" ? "grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-3 grid-cols-1 lg:grid-cols-2 min-[1800px]:grid-cols-3";
   const rowVars = (n: number) => Object.fromEntries([1, 2, 3, 4, 6].map((c) => [`--r${c}`, Math.ceil(n / c)])) as React.CSSProperties;
   const tile = (node: React.ReactNode, key: number) => <div key={key} className="min-w-0 [&>*]:h-full">{node}</div>;
 
@@ -295,7 +297,7 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
               <div key={`singles-${items[0].row.id}`} className="section-end singles-frame col-span-full my-2 space-y-3 rounded-lg border p-3 pb-4">
                 <h3 className="text-sm font-medium text-muted">{dict.singlesTitle} <span>× {stretch.length}</span></h3>
                 {folded ? (
-                  <div className={tileColumns} style={rowVars(stretch.length)}>{stretch.map((x) => tile(card(x.row, x.index), x.row.id))}</div>
+                  <div className={mv ? mvCols : tileColumns} style={rowVars(stretch.length)}>{stretch.map((x) => tile(card(x.row, x.index), x.row.id))}</div>
                 ) : (
                   <div className={gridClass}>{stretch.map((x) => card(x.row, x.index))}</div>
                 )}
@@ -358,7 +360,7 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
                 </div>
               </div>
               {groupFolded ? (
-                <div className={tileColumns} style={rowVars(items.length)}>{items.map(({ row, index }) => tile(card(row, index), row.id))}</div>
+                <div className={mv ? mvCols : tileColumns} style={rowVars(items.length)}>{items.map(({ row, index }) => tile(card(row, index), row.id))}</div>
               ) : (
                 <div className={gridClass}>{items.map(({ row, index }) => card(row, index))}</div>
               )}
