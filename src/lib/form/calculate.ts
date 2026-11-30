@@ -11,7 +11,7 @@ import { thickness, thicknessSize } from '../calc/thickness';
 import { fittingWarnings, type FittingWarning } from '../calc/warnings';
 import type { Fitting, PressureDrop } from '../calc/types';
 import { airInputSchema, createSchemas, validate } from '../validation';
-import { hasAllowance, isTap, kindFields, saddleKinds, type FormRow } from './fields';
+import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FormRow } from './fields';
 import type { FormIssue } from './messages';
 import { splitLength, type Pieces } from './pieces';
 import { steelTypes, toSteel, type SteelLine, type SteelType } from './steel';
@@ -30,7 +30,7 @@ export interface RowResult {
   fitting: Fitting;
   quantity: number;
   thicknessMm: number;
-  steel: SteelType; // ADR 0120, galvanized by default
+  steel: SteelType; // ADR 0125, galvanized by default
   metalArea: number; // m2, one piece, waste factor included
   metalAreaTotal: number; // m2, times quantity
   metalConsumption: number; // m2, one piece, waste factor included: reducers at least the minimum length, tees without cut-outs (ADR 0042)
@@ -104,11 +104,12 @@ function parseRow(row: FormRow, schemas: ReturnType<typeof createSchemas>, confi
   if (Number.isNaN(zeta)) issues.push({ code: 'size.notFinite', path: ['zeta'] });
   else if (zeta < 0) issues.push({ code: 'coefficient.negative', path: ['zeta'] });
 
-  const code = (row.insulation ?? '').trim();
+  // a hood is never insulated (ADR 0125): a material left from a kind change is ignored
+  const code = noInsulation.has(row.kind) ? '' : (row.insulation ?? '').trim();
   const material = code === '' ? null : insulationMaterial(code, config);
   if (code !== '' && !material) issues.push({ code: 'insulation.unknown', path: ['insulation'] });
   // cladding sits on the insulation layer, so it needs one
-  const clad = row.cladding === '1';
+  const clad = !noInsulation.has(row.kind) && row.cladding === '1';
   if (clad && code === '') issues.push({ code: 'cladding.noInsulation', path: ['cladding'] });
 
   if (issues.length > 0 || !item.ok) return { ok: false as const, issues };

@@ -3,7 +3,7 @@ import { defaultConfig } from "@/lib/calc/config";
 import { ChevronIcon, CloneIcon, TrashIcon } from "./ViewIcons";
 import { autoKey, isAuto } from "@/lib/form/auto-defaults";
 import { fieldColumns, isLongLabel } from "@/lib/form/layout";
-import { hasAllowance, isTap, kindFields, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
+import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
 import type { RowOutcome } from "@/lib/form/calculate";
 import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
@@ -231,9 +231,11 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
           </label>
         )}
         <TextField label={dict.quantity} info={dict.help.fields.quantity} inputMode="numeric" value={row.quantity} onChange={(quantity) => onPatch({ quantity })} />
+        {!noInsulation.has(row.kind) && (
         <div className={hasIssue("insulation") ? "contents" : "adv-only contents"}>
           <TextField label={dict.insulation.field} info={dict.help.fields.insulation} value={insulationText(row.insulation)} placeholder={dict.insulation.none} onChange={(insulation) => onPatch({ insulation })} />
         </div>
+        )}
         <label className="adv-only flex flex-col justify-end">
           <span className={labelClass}>{dict.steel.field}<Info text={dict.steel.info} /></span>
           <select className={selectClass} value={toSteel(row.steel)} onChange={(e) => onPatch({ steel: e.target.value })}>
@@ -242,7 +244,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
             ))}
           </select>
         </label>
-        {(row.insulation || row.cladding === "1") && (
+        {!noInsulation.has(row.kind) && (row.insulation || row.cladding === "1") && (
           <label className={`${hasIssue("cladding") ? "" : "adv-only "}col-span-2 flex flex-col justify-end sm:col-span-1`}>
             <span className={labelClass}>{dict.insulation.cladding.field}<Info text={dict.insulation.cladding.info} /></span>
             <select className={selectClass} value={row.cladding === "1" ? "1" : ""} onChange={(e) => onPatch({ cladding: e.target.value })}>
