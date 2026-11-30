@@ -118,7 +118,7 @@ const steps = {
     await pick(T.sketchesOff);
   },
   // advanced mode: steel, insulation, cladding, equipment (ADRs 0120, 0121, 0124, 0126)
-  async extras({ p, click, type, vis }) {
+  async extras({ p, click, type, vis, move }) {
     await advanced({ p, click, vis });
     await p.waitForTimeout(500);
     const field = (text) => vis(p.locator('label', { hasText: text }).locator('select, input'));
@@ -128,8 +128,14 @@ const steps = {
     await type(field(T.ins), '50');
     const clad = field(T.clad);
     await click(clad); await clad.selectOption({ index: 1 }); await p.waitForTimeout(700);
-    await click(vis(p.getByRole('button', { name: T.equip })));
-    await p.waitForTimeout(1500);
+    // bring the equipment block to the middle first, then keep the new equipment card in the frame
+    const equip = vis(p.getByRole('button', { name: T.equip }));
+    await equip.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'smooth' })); await p.waitForTimeout(900);
+    // the smooth scroll can still be moving: move the drawn cursor there, then let Playwright click the settled button
+    await move(equip); await equip.click(); await p.waitForTimeout(600);
+    // the new card sits under the button: scroll so the button is near the top
+    await equip.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'smooth' })); await p.evaluate(() => new Promise((r) => setTimeout(r, 700))); await p.evaluate(() => window.scrollBy({ top: -90, behavior: 'smooth' }));
+    await p.waitForTimeout(2200);
   },
   async settings({ p, click, type, vis }) {
     await advanced({ p, click, vis });
