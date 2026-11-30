@@ -21,6 +21,6 @@ describe("phone view fan", () => {
   });
 
   it("has no view button without rows", () => {
-    expect(renderToStaticMarkup(<PhoneActions view={view} hasRows={false} count={() => 0} onAdd={() => {}} />)).not.toContain(dict.palette.viewTitle);
+    expect(renderToStaticMarkup(<PhoneActions view={view} hasRows={false} count={() => 0} onAdd={() => {}} />)).not.toContain(`aria-label="${dict.palette.viewTitle}"`);
   });
 });

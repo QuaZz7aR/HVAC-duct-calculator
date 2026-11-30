@@ -1,6 +1,6 @@
 /* eslint-disable */
 // Records the «Довідка» clips (ADR 0097). Run a production build on port 3200 (npm run build && npx next start -p 3200), then
-//   HELP_PDF=<a demo spec .pdf> node scripts/record-help.cjs <uk|en> <add|sizes|settings|results|price|import|all>
+//   HELP_PDF=<a demo spec .pdf> node scripts/record-help.cjs <uk|en> <add|sizes|view|settings|results|price|extras|import|all>
 // and convert each .webm: ffmpeg -i add-uk.webm -vf "scale=960:-2,fps=15" -c:v libx264 -pix_fmt yuv420p -crf 33 -preset veryslow -tune animation -movflags +faststart -an public/help/add-uk.mp4; poster: ffmpeg -ss 1 -i add-uk.mp4 -frames:v 1 -c:v libwebp -quality 70 add-uk.webp
 //   phone (390 px): add `phone` as the third argument and convert with scale=390:-2 to public/help/add-uk-phone.mp4
 // The demo PDF must hold made-up rows only (the clips are public).
@@ -10,8 +10,8 @@ const [lang = 'uk', only = 'all', device = 'desktop'] = process.argv.slice(2);
 // third argument `phone`: a 390 px phone layout, files <step>-<lang>-phone (ADR 0105)
 const phone = device === 'phone';
 const T = {
-  uk: { del: 'Видалити всі', yes: 'Так, видалити', tees: 'Трійники', elbows: 'Відводи', adv: 'Розширений', simple: 'Простий', mode: 'Режим', imp: /^Імпорт/, choose: 'Обрати файл', results: 'Результати по позиціях', metal: 'Відомість металу за товщиною', settings: 'Параметри розрахунку', add: /^Додати \d+/, addBtn: 'Додати деталь', roundElbow: 'Круглий відвід', roundTee: 'Круглий трійник', sketchesOn: 'Показати всі схеми', sketchesOff: 'Сховати всі схеми', foldAll: 'Згорнути всі деталі', unfoldAll: 'Розгорнути всі деталі', closeMenu: 'Закрити меню', toTop: 'Нагору', help: 'Довідка', menu: 'Меню', totals: 'Разом', xlsx: 'Завантажити Excel', allKinds: 'Усі типи…', query: 'трійн' },
-  en: { del: 'Delete all', yes: 'Yes, delete', tees: 'Tees', elbows: 'Elbows', adv: 'Advanced', simple: 'Simple', mode: 'Mode', imp: /^Import/, choose: 'Choose file', results: 'Results by item', metal: 'Sheet metal by thickness', settings: 'Calculation settings', add: /^Add \d+/, addBtn: 'Add fitting', roundElbow: 'Circular elbow', roundTee: 'Circular tee', sketchesOn: 'Show all sketches', sketchesOff: 'Hide all sketches', foldAll: 'Fold all fittings', unfoldAll: 'Expand all fittings', closeMenu: 'Close menu', toTop: 'To top', help: 'Help', menu: 'Menu', totals: 'Total', xlsx: 'Download Excel', allKinds: 'All types…', query: 'tee' },
+  uk: { del: 'Видалити всі', yes: 'Так, видалити', tees: 'Трійники', elbows: 'Відводи', adv: 'Розширений', simple: 'Простий', mode: 'Режим', imp: /^Імпорт/, choose: 'Обрати файл', results: 'Результати по позиціях', metal: 'Відомість металу за товщиною', settings: 'Параметри розрахунку', add: /^Додати \d+/, addBtn: 'Додати деталь', roundElbow: 'Круглий відвід', roundTee: 'Круглий трійник', sketchesOn: 'Показати всі схеми', sketchesOff: 'Сховати всі схеми', foldAll: 'Згорнути всі деталі', unfoldAll: 'Розгорнути всі деталі', closeMenu: 'Закрити меню', toTop: 'Нагору', help: 'Довідка', menu: 'Меню', totals: 'Разом', xlsx: 'Експорт Excel', allKinds: 'Усі типи…', query: 'трійн', view: 'Вигляд', medium: 'Усі середнім виглядом', fullAll: 'Повний вигляд усіх', twoCols: 'Деталі у дві колонки', oneCol: 'Деталі в одну колонку', steel: 'Сталь', ins: 'Зовнішній утеплювач', clad: 'Обшивка поверх утеплення', equip: 'Додати обладнання', stainless: 'Нержавіюча', yesOut: /^Так/ },
+  en: { del: 'Delete all', yes: 'Yes, delete', tees: 'Tees', elbows: 'Elbows', adv: 'Advanced', simple: 'Simple', mode: 'Mode', imp: /^Import/, choose: 'Choose file', results: 'Results by item', metal: 'Sheet metal by thickness', settings: 'Calculation settings', add: /^Add \d+/, addBtn: 'Add fitting', roundElbow: 'Circular elbow', roundTee: 'Circular tee', sketchesOn: 'Show all sketches', sketchesOff: 'Hide all sketches', foldAll: 'Fold all fittings', unfoldAll: 'Expand all fittings', closeMenu: 'Close menu', toTop: 'To top', help: 'Help', menu: 'Menu', totals: 'Total', xlsx: 'Export Excel', allKinds: 'All types…', query: 'tee', view: 'View', medium: 'All in medium view', fullAll: 'All in full view', twoCols: 'Fittings in two columns', oneCol: 'Fittings in one column', steel: 'Steel', ins: 'External insulation', clad: 'Cladding over insulation', equip: 'Add equipment', stainless: 'Stainless', yesOut: /^Yes/ },
 }[lang];
 const W = phone ? 390 : 1280, H = phone ? 760 : 760;
 const suffix = phone ? '-phone' : '';
@@ -23,10 +23,25 @@ const cursor = `(() => { const d = document.createElement('div'); d.id='fake-cur
   // the dialog top layer covers fixed elements: move the cursor into an open dialog
   setInterval(() => { const dl = document.querySelector('dialog[open]'); const host = dl || document.body; if (d.parentElement !== host) host.appendChild(d); }, 50); })()`;
 
+// a new project starts empty (ADR 0110): every step but «add» and «import» starts from a few rows made here, off camera
+async function seedProject() {
+  const b = await chromium.launch();
+  const p = await (await b.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true })).newPage();
+  await p.goto('http://localhost:3200', { waitUntil: 'networkidle' });
+  for (let i = 0; i < 4; i++) { await p.locator('button[aria-expanded]').filter({ hasText: '+' }).click(); await p.locator('.fan-item').nth(i).click(); await p.waitForTimeout(200); }
+  await p.waitForTimeout(800);
+  const project = await p.evaluate(() => localStorage.getItem('project'));
+  await b.close();
+  return project;
+}
+let seeded;
+
 async function session(name, fn) {
+  const project = name === 'add' || name === 'import' ? null : (seeded ??= await seedProject());
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: W, height: H }, hasTouch: phone, recordVideo: { dir: `raw-${name}`, size: { width: W, height: H } }, colorScheme: 'light' });
   await ctx.addInitScript((l) => { try { localStorage.setItem('lang', l); localStorage.setItem('theme', 'light'); } catch {} }, lang);
+  if (project) await ctx.addInitScript((v) => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('project', v); sessionStorage.setItem('seeded', '1'); } } catch {} }, project);
   await ctx.addInitScript(cursor);
   const p = await ctx.newPage();
   await p.goto('http://localhost:3200', { waitUntil: 'networkidle' });
@@ -91,6 +106,31 @@ const steps = {
     await p.waitForTimeout(1500);
     await p.mouse.click(W - 20, 100); await p.waitForTimeout(300);
   },
+  // card views, columns and sketches (ADRs 0128, 0129): the bar above the list on desktop, the «Вигляд» fan on the phone
+  async view({ p, click, vis }) {
+    const btn = (name) => vis(p.getByRole('button', { name, exact: true }));
+    const pick = async (name) => { if (phone) { await click(btn(T.view)); await p.waitForTimeout(500); } await click(btn(name)); await p.waitForTimeout(1300); };
+    await pick(T.medium);
+    await pick(T.foldAll);
+    await pick(phone ? T.fullAll : T.unfoldAll);
+    await pick(T.sketchesOn);
+    if (!phone) { await pick(T.twoCols); await pick(T.oneCol); }
+    await pick(T.sketchesOff);
+  },
+  // advanced mode: steel, insulation, cladding, equipment (ADRs 0120, 0121, 0124, 0126)
+  async extras({ p, click, type, vis }) {
+    await advanced({ p, click, vis });
+    await p.waitForTimeout(500);
+    const field = (text) => vis(p.locator('label', { hasText: text }).locator('select, input'));
+    const steel = field(T.steel);
+    await steel.scrollIntoViewIfNeeded(); await p.waitForTimeout(500);
+    await click(steel); await steel.selectOption({ label: T.stainless }); await p.waitForTimeout(700);
+    await type(field(T.ins), '50');
+    const clad = field(T.clad);
+    await click(clad); await clad.selectOption({ index: 1 }); await p.waitForTimeout(700);
+    await click(vis(p.getByRole('button', { name: T.equip })));
+    await p.waitForTimeout(1500);
+  },
   async settings({ p, click, type, vis }) {
     await advanced({ p, click, vis });
     await p.waitForTimeout(500);
@@ -121,10 +161,9 @@ const steps = {
   async buttons({ p, click, vis }) {
     if (!phone) return;
     const btn = (name) => vis(p.getByRole('button', { name, exact: true }));
-    await click(btn(T.sketchesOn)); await p.waitForTimeout(900);
-    await click(btn(T.sketchesOff)); await p.waitForTimeout(500);
-    await click(btn(T.foldAll)); await p.waitForTimeout(1000);
-    await click(btn(T.unfoldAll)); await p.waitForTimeout(500);
+    // the view fan above «+» (ADR 0129)
+    await click(btn(T.view)); await p.waitForTimeout(900);
+    await click(btn(T.closeMenu)); await p.waitForTimeout(400);
     await click(btn(T.addBtn)); await p.waitForTimeout(1200);
     await click(btn(T.closeMenu)); await p.waitForTimeout(400);
     await p.evaluate(() => window.scrollTo({ top: 2500, behavior: 'smooth' })); await p.waitForTimeout(1200);

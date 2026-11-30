@@ -82,7 +82,7 @@ export function HelpButton({ variant = "plain", className = "" }: { variant?: "p
 }
 
 /** One short screen recording per guide step, in the order of `dict.help.guide.steps` (recorded by `scripts/record-help.cjs`). */
-export const helpClips = ["add", "sizes", "settings", "results", "price", "import"] as const;
+export const helpClips = ["add", "sizes", "view", "settings", "results", "price", "extras", "import"] as const;
 
 /** A muted looping clip; with reduced motion it does not play by itself and shows its controls. */
 function HelpClip({ name, label }: { name: string; label: string }) {
