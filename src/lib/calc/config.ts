@@ -100,7 +100,7 @@ export interface CalcConfig {
   tap: TapConfig;
   /** Longest straight piece the shop makes, mm, form default only (ADR 0045); 0 = no split. Area never depends on it. */
   straightPiece: { roundMm: number; rectMm: number };
-  /** Form prefill of the casing length of dampers and check valves, mm (ADR 0120); not a core default. */
+  /** Form prefill of the casing length of dampers and check valves, mm (ADR 0122); not a core default. */
   valve: { damperMm: number; checkValveMm: number };
   thickness: ThicknessTable;
   wasteFactor: WasteFactorTable;

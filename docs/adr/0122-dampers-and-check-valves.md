@@ -1,4 +1,4 @@
-# 0120. Dampers and check valves: the casing as a short duct
+# 0122. Dampers and check valves: the casing as a short duct
 
 - Status: Accepted (casing length `TODO(confirm)`)
 - Date: 2026-11-27

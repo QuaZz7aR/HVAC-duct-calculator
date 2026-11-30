@@ -3,7 +3,7 @@ import { parseName, recognizeKind } from '../recognize';
 
 const kindOf = (name: string, code?: string) => recognizeKind(code, name, parseName(name).sizes);
 
-// ADR 0120: dampers and check valves are recognised; other valves (fire, air) stay not ours
+// ADR 0122: dampers and check valves are recognised; other valves (fire, air) stay not ours
 describe('import of dampers and check valves', () => {
   it('reads the words in Ukrainian, Russian and English', () => {
     expect(kindOf('Дроссель-клапан Д250')).toBe('roundDamper');

@@ -19,7 +19,7 @@ export const sketchSpecs: Record<FittingKind, SketchSpec> = {
   rectCap: { shape: "cap", roundMain: false },
   roundTap: { shape: "tap", roundMain: true },
   rectTap: { shape: "tap", roundMain: false },
-  // dampers and check valves: the casing with the blade (ADR 0120)
+  // dampers and check valves: the casing with the blade (ADR 0122)
   roundDamper: { shape: "valve", roundMain: true },
   rectDamper: { shape: "valve", roundMain: false },
   roundCheckValve: { shape: "valve", roundMain: true },

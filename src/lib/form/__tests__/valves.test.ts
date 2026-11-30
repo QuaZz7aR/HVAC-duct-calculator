@@ -4,7 +4,7 @@ import { initialValues, newRow } from '../fields';
 
 const air = { temperatureC: '22', pressurePa: '101308' };
 
-// ADR 0120: a damper row starts with the casing length prefill and counts like a straight of that length, per piece
+// ADR 0122: a damper row starts with the casing length prefill and counts like a straight of that length, per piece
 describe('damper and check valve rows', () => {
   it('prefill the casing length', () => {
     expect(initialValues('roundDamper').length).toBe('200');

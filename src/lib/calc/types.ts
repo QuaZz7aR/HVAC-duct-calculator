@@ -13,7 +13,7 @@ export type AllowanceCount = 0 | 1 | 2;
 export type Fitting =
   | { kind: 'roundStraight'; diameter: number; length: number }
   | { kind: 'rectStraight'; width: number; height: number; length: number }
-  // Dampers and check valves (ADR 0120): a bought or shop-made unit, counted by pieces; only its casing is a short duct
+  // Dampers and check valves (ADR 0122): a bought or shop-made unit, counted by pieces; only its casing is a short duct
   // `length` long (form prefill `config.valve`, TODO(confirm)), so metal and insulation are those of a straight of that length.
   | { kind: 'roundDamper'; diameter: number; length: number }
   | { kind: 'rectDamper'; width: number; height: number; length: number }

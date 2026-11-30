@@ -33,7 +33,7 @@ const codes: Record<string, FittingKind | Family> = {
   'КП': 'roundReducer', 'ПП': 'rectReducer', 'ППК': 'rectToRoundReducer', 'ПКП': 'rectToRoundReducer',
   'КЗ': 'roundCap', 'ПЗ': 'rectCap',
   'КВР': 'roundTap', 'ПВР': 'rectTap',
-  // dampers and check valves (ADR 0120)
+  // dampers and check valves (ADR 0122)
   'КДК': 'roundDamper', 'ПДК': 'rectDamper', 'КЗК': 'roundCheckValve', 'ПЗК': 'rectCheckValve',
   CDM: 'roundDamper', RDM: 'rectDamper', CCV: 'roundCheckValve', RCV: 'rectCheckValve',
   'КТ': 'roundTee', 'КПТ': 'roundTeeRectBranch', 'ПТ': 'rectTee', 'ПКТ': 'rectTeeRoundBranch',
@@ -66,7 +66,7 @@ const words: [RegExp, Family][] = [
 // parts a name word never matches (ADR 0061); adapters, boxes and offsets are matched by their words since ADR 0113
 const notOurs = /дифуз|диффуз|решітк|решетк|клапан|шумоглуш/i;
 
-// a damper or a check valve is ours although it is a «клапан» (ADR 0120); a fire or air valve is not
+// a damper or a check valve is ours although it is a «клапан» (ADR 0122); a fire or air valve is not
 const ourValve = /дросел|дроссел|damper|(зворотн|обратн)\S*[\s-]+клапан|клапан\S*[\s-]+(зворотн|обратн)|check\s+valve/iu;
 
 // flexible duct is out of scope for v1 (CLAUDE.md): never read as a straight (ADR 0115)

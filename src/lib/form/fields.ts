@@ -25,7 +25,7 @@ const angle: FieldDef = { key: 'angle', initial: '90' };
 // TODO(confirm): the 100 mm tap length is a form prefill only (Excel Квр / Пвр column J; ВСН 353-86 п. 1.5 / 2.5: h = 100 mm), not a core default.
 const tapLength: FieldDef = { key: 'length', initial: '100' };
 const maxPiece = (mm: number): FieldDef => ({ key: 'maxPiece', formOnly: true, initial: String(mm) });
-// TODO(confirm): casing length prefill of dampers and check valves (ADR 0120), config.valve
+// TODO(confirm): casing length prefill of dampers and check valves (ADR 0122), config.valve
 const damperLength: FieldDef = { key: 'length', initial: String(defaultConfig.valve.damperMm) };
 const checkValveLength: FieldDef = { key: 'length', initial: String(defaultConfig.valve.checkValveMm) };
 const reducerLength: FieldDef = { key: 'length', optional: true };
@@ -89,6 +89,8 @@ export interface FormRow {
   saddle?: string;
   /** Insulation material code (config.insulation.materials); empty or absent = not insulated. */
   insulation?: string;
+  /** Steel type (`steelTypes` in steel.ts, ADR 0120); empty or absent = galvanized. */
+  steel?: string;
   /** Auto-filled fields (see auto-defaults.ts) that the user has typed over; they stop following the size. */
   manual?: FieldKey[];
   /** Position label typed by the user (П1, В2); empty or absent = the list number (ADR 0049). */

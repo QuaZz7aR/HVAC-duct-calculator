@@ -7,7 +7,7 @@ import { centerlineLength, sheetArea } from '../sheet-area';
 import { thickness, thicknessSize } from '../thickness';
 import type { Fitting } from '../types';
 
-// Dampers and check valves (ADR 0120): the casing is a short duct, so every figure equals a straight of the same size and length.
+// Dampers and check valves (ADR 0122): the casing is a short duct, so every figure equals a straight of the same size and length.
 const pairs: [Fitting, Fitting][] = [
   [{ kind: 'roundDamper', diameter: 250, length: 200 }, { kind: 'roundStraight', diameter: 250, length: 200 }],
   [{ kind: 'roundCheckValve', diameter: 315, length: 250 }, { kind: 'roundStraight', diameter: 315, length: 250 }],
