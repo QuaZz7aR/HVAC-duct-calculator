@@ -7,7 +7,7 @@ import { HelpButton } from "./HelpDialog";
 import type { CardView } from "./useCardView";
 import { scrollToTop } from "./scrollToTop";
 import { useDismiss } from "./useDismiss";
-import { FoldIcon, SketchesIcon, UpIcon } from "./ViewIcons";
+import { FoldIcon, SketchesIcon, UpIcon, MediumIcon } from "./ViewIcons";
 
 const round =
   "grid h-12 w-12 place-items-center rounded-full border border-line bg-panel text-accent shadow-lg shadow-black/30 hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent";
@@ -82,6 +82,11 @@ export function PhoneActions({ view, hasRows, count, onAdd }: Props) {
             <button type="button" onClick={() => view.setAllFolded(!view.allFolded)} aria-label={folding} title={folding} className={round}>
               <FoldIcon folded={view.allFolded} className="h-5 w-7" />
             </button>
+            {view.setAllMedium && (
+              <button type="button" onClick={() => view.setAllMedium?.(!view.allMedium)} aria-pressed={!!view.allMedium} aria-label={view.allMedium ? dict.medium.allFull : dict.medium.all} title={view.allMedium ? dict.medium.allFull : dict.medium.all} className={round}>
+                <MediumIcon className="h-5 w-7" />
+              </button>
+            )}
           </>
         )}
         <div className="relative h-12 w-12 self-end">

@@ -142,6 +142,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0099](adr/0099-pdf-clipped-cells-and-unicode-cmaps.md) | PDF import: UTF-16 CMap fonts without ToUnicode, clipped wrapped cells as one cell, Excel errors ignored in the column guess | 2026-11-24 | Accepted (cell-joining rule `TODO(confirm)`) |
 | [0100](adr/0100-pdf-wrapped-rows-between-row-borders.md) | PDF import: text lines between two row borders with one full line are one row; «⚠ склеєно з N рядків» in the preview and on the card | 2026-11-24 | Accepted (joining rule `TODO(confirm)`) |
 | [0101](adr/0101-project-saved-in-the-browser.md) | The project (rows, order, positions, settings, prices) is saved in `localStorage`, versioned, broken data skipped; sample rows only when nothing is saved | 2026-11-24 | Accepted |
+| [0128](adr/0128-medium-card-view.md) | Medium card view: larger sketch, main size inputs and quantity editable in place, buttons in two rows; the view changes for all cards at once from an icon block «Вигляд / Колонки / Схеми» in the view bar (no per-card or section fold); one or two per row | 2026-11-30 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.

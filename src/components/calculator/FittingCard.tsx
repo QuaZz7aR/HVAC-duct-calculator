@@ -15,6 +15,7 @@ import { buttonClass, cardClass, dangerButtonClass, foldButtonClass, labelClass,
 import { Info } from "./Info";
 import { TextField } from "./TextField";
 import { subs } from "./subscripts";
+import { MediumCard } from "./MediumCard";
 
 interface Props {
   row: FormRow;
@@ -37,6 +38,12 @@ interface Props {
   half?: boolean;
   showSketch: boolean;
   collapsed: boolean;
+  /** folded to the medium view, not the small tile (ADR 0128) */
+  medium?: boolean;
+  /** the card was opened from a folded view: one button folds it back */
+  canFold?: boolean;
+  onMedium?: () => void;
+  onTile?: () => void;
   onToggleSketch: () => void;
   onToggleCollapsed: () => void;
   outcome: RowOutcome | undefined;
@@ -52,7 +59,7 @@ interface Props {
 /** Inputs the simple mode hides; their values stay and still count (ADR 0082). */
 const advancedFields = new Set<string>(["allowance", "maxPiece"]);
 
-export function FittingCard({ row, index, position, first, last, onMove, onDragStart, onDragEnd, onDragOverHere, onTouchDrag, dragging, justAdded, half, showSketch, collapsed, onToggleSketch, onToggleCollapsed, outcome, onKindChange, onValueChange, onReset, onPatch, onClone, onRemove }: Props) {
+export function FittingCard({ row, index, position, first, last, onMove, onDragStart, onDragEnd, onDragOverHere, onTouchDrag, dragging, justAdded, half, showSketch, collapsed, medium, canFold, onToggleSketch, onToggleCollapsed, outcome, onKindChange, onValueChange, onReset, onPatch, onClone, onRemove }: Props) {
   const { dict } = useI18n();
   // the card under the pointer becomes the drop place (the list takes the drop itself); only the handle starts a drag, so text in the inputs can still be selected
   const dropTarget = {
@@ -95,6 +102,8 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
   // a hidden field with an error stays visible in the simple mode, so it can be fixed (ADR 0082)
   const hasIssue = (key: string) => !!outcome && !outcome.ok && outcome.issues.some((i) => i.path.includes(key));
   const labels = [dict.order.position, ...kindFields[row.kind].map((f) => fieldLabel(f) + (autoKey(row.kind) === f.key ? ` ${dict.autoValue.length > dict.resetAuto.length ? `(${dict.autoValue})` : dict.resetAuto}` : "")), ...(hasAllowance(row.kind) ? [dict.allowanceCount.field] : []), ...(saddleKinds.has(row.kind) ? [isTap(row.kind) ? dict.saddle.tapField : dict.saddle.teeField] : []), dict.quantity, dict.insulation.field, dict.steel.field, ...(row.insulation || row.cladding === "1" ? [dict.insulation.cladding.field] : [])];
+  if (collapsed && medium)
+    return <MediumCard row={row} position={position} first={first} last={last} outcome={outcome} handle={handle} justAdded={justAdded} dragging={dragging} dropTarget={dropTarget} onExpand={onToggleCollapsed} onMove={onMove} onClone={onClone} onRemove={onRemove} onValueChange={onValueChange} onQuantity={(quantity) => onPatch({ quantity })} />;
   if (collapsed) {
     // one compact tile: number, kind and the typed values; the whole tile expands the card
     const summary = [...kindFields[row.kind].map((f) => row.values[f.key] ?? ""), row.quantity].map((v) => v || "–").join(" · ");
@@ -157,9 +166,11 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
             unless the card is wide enough (container query) for one row beside the name, so the name is never squeezed (ADR 0109) */}
         <div className="flex max-w-full flex-wrap gap-1.5 sm:flex-col sm:flex-nowrap sm:items-end sm:gap-2 @4xl:flex-row">
           <div className="contents sm:flex sm:gap-2">
-          <button type="button" className={`${foldButtonClass} ${cardBtn}`} onClick={onToggleCollapsed} aria-label={dict.collapseCard} title={dict.collapseCard}>
-            <ChevronIcon />
-          </button>
+          {canFold && (
+            <button type="button" className={`${foldButtonClass} ${cardBtn}`} onClick={onToggleCollapsed} aria-label={dict.collapseCard} title={dict.collapseCard}>
+              <ChevronIcon />
+            </button>
+          )}
           {moveButtons(cardBtn)}
           </div>
           <div className="contents sm:flex sm:gap-2">

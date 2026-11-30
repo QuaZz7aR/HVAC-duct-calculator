@@ -59,7 +59,7 @@ function CalculatorPage({ feedback }: { feedback: boolean }) {
               <h1 className="text-2xl font-semibold">{dict.appTitle}</h1>
             </div>
             {/* desktop: help in plain sight beside the title, so a new user sees it first (ADR 0106); the phone has the round «?» on the right */}
-            {/* the suggestions button stands right after help with a small gap, on the phone alone beside the title (ADR 0127) */}
+            {/* the suggestions button stands right after help with a small gap, on the phone alone beside the title (ADR 0128) */}
             <div className="print-hide flex items-center gap-3">
               <div className="hidden lg:block"><HelpButton variant="prominent" /></div>
               {feedback && <FeedbackButton />}
