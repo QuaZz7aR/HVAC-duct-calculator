@@ -44,17 +44,18 @@ function parseRow(v: unknown): FormRow | undefined {
   const saved = textMap(v.values);
   const values = Object.fromEntries(kindFields[kind].map((f) => [f.key, saved[f.key] ?? f.initial ?? ''])) as FormRow['values'];
   const row: FormRow = { id: v.id, kind, values, quantity: str(v.quantity) ?? '1', flow: '', zeta: '' };
-  const opt = (k: 'allowanceCount' | 'insulation' | 'position' | 'saddle') => {
+  const opt = (k: 'allowanceCount' | 'insulation' | 'position' | 'saddle' | 'steel') => {
     const s = str(v[k]);
     if (s !== undefined) row[k] = s;
   };
   opt('allowanceCount');
   opt('insulation');
-  // ADR 0120: a saved material code becomes its thickness («Зовнішній утеплювач N мм»)
+  // ADR 0121: a saved material code becomes its thickness («Зовнішній утеплювач N мм»)
   const legacy = row.insulation && defaultConfig.insulation.materials.find((m) => m.code === row.insulation);
   if (legacy) row.insulation = String(legacy.thicknessMm);
   opt('position');
   opt('saddle');
+  opt('steel');
   if (Array.isArray(v.manual)) row.manual = v.manual.filter((k): k is FieldKey => typeof k === 'string' && keys.has(k));
   if (v.preset === true) row.preset = true;
   if (v.noSizes === true) row.noSizes = true;
@@ -108,7 +109,7 @@ export function parseProject(text: string | null | undefined): SavedProject | un
   return { rows, settings: parseSettings(data.settings), prices };
 }
 
-/** ADR 0120: prices saved by material code move to the thickness line; the first price of a thickness wins. */
+/** ADR 0121: prices saved by material code move to the thickness line; the first price of a thickness wins. */
 function legacyPrices(map: Record<string, string>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [code, text] of Object.entries(map)) {

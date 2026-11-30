@@ -39,7 +39,7 @@ export function sizeLabel(row: FormRow, dict: Dictionary = uk): string {
   return parts.join(" · ");
 }
 
-/** «Зовнішній утеплювач 13 мм» for an insulation line code: a typed thickness `ext13` or a legacy material code (ADR 0120). */
+/** «Зовнішній утеплювач 13 мм» for an insulation line code: a typed thickness `ext13` or a legacy material code (ADR 0121). */
 export function insulationName(code: string, dict: Dictionary = uk) {
   const t = defaultConfig.insulation.materials.find((m) => m.code === code)?.thicknessMm ?? Number(code.replace(/^ext/, ""));
   return Number.isFinite(t) ? dict.insulation.name(String(t).replace(".", dict.decimal)) : code;

@@ -10,7 +10,7 @@ const duct = (over: Partial<FormRow> = {}): FormRow => ({
   id: 1, kind: 'roundStraight', values: { diameter: '150', length: '1000' }, quantity: '1', flow: '500', zeta: '', ...over,
 });
 
-describe('external insulation by thickness (ADR 0120)', () => {
+describe('external insulation by thickness (ADR 0121)', () => {
   it('a typed thickness is a line «ext<mm>» with the same area as the old material of that thickness', () => {
     const calc = calculate([duct({ insulation: '25', quantity: '2' }), duct({ id: 2, insulation: '13' }), duct({ id: 3, insulation: 'kf13' })], air);
     const one = insulationArea({ kind: 'roundStraight', diameter: 150, length: 1000 }, 25, defaultConfig);

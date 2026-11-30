@@ -252,7 +252,7 @@ export const en: Dictionary = {
   insulation: {
     field: 'External insulation, mm',
     none: 'none',
-    // ADR 0120: one generic name, the user picks the material
+    // ADR 0121: one generic name, the user picks the material
     name: (t: string) => `External insulation ${t} mm`,
     title: 'Insulation list (beta)',
     material: 'Insulation',
@@ -260,8 +260,14 @@ export const en: Dictionary = {
     empty: 'Type an insulation thickness in a fitting card to see the area.',
     note: 'Beta: outer surface area of the insulation (each cross-section size + 2 layer thicknesses), elbows with the cutting coefficient, end caps the end plate only. No order margin.',
   },
+  steel: {
+    field: 'Steel',
+    info: 'Steel type of this part. The sheet list and the price are kept apart for each type. The thickness uses the same table for all for now.',
+    types: { galvanized: 'Galvanized', stainless: 'Stainless', black: 'Black (carbon)', painted: 'Pre-painted' },
+  },
   sheetList: {
     title: 'Sheet metal by thickness',
+    steel: 'Steel',
     thickness: 'Thickness, mm',
     area: 'Metal consumption, m²',
     orderArea: 'To order, m²',
@@ -298,7 +304,7 @@ export const en: Dictionary = {
   warnings: {
     title: 'Warnings',
     'aspect.high': (value: string, limit: string) =>
-      `Aspect ratio ${value} (from ${limit}): this is not done in practice, check the sizes and the sheet thickness.`,
+      `The sides are in a ratio of ${value}:1. Preferably below ${limit}:1: check the sizes.`,
     'aspect.excessive': (value: string, limit: string) =>
       `Aspect ratio ${value} exceeds ${limit} (DBN V.2.5-67:2013, annex Ts). Better change the sizes.`,
     'size.overLimit': (value: string, limit: string) =>
