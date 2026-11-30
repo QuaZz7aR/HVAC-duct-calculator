@@ -6,7 +6,7 @@ import { insulationArea } from '../insulation';
 import { centerlineLength, sheetArea } from '../sheet-area';
 import { thickness, thicknessSize } from '../thickness';
 
-describe('exhaust hoods (BETA, ADR 0120)', () => {
+describe('exhaust hoods (BETA, ADR 0125)', () => {
   for (const c of hoodCases) {
     it(c.id, () => {
       expect(sheetArea(c.input)).toBeCloseTo(c.area, 6);
