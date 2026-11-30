@@ -104,3 +104,13 @@ export function TilesIcon({ className = "h-4 w-5" }: { className?: string }) {
     </svg>
   );
 }
+
+/** The phone's view menu (ADR 0129): a full card over a row of tiles. */
+export function ViewMenuIcon({ className = "h-4 w-5" }: { className?: string }) {
+  return (
+    <svg {...base} strokeWidth={1.6} className={className}>
+      <rect x="2" y="1" width="20" height="7" rx="1.2" />
+      <rect x="2" y="10" width="5.5" height="5" rx="1" /><rect x="9.25" y="10" width="5.5" height="5" rx="1" /><rect x="16.5" y="10" width="5.5" height="5" rx="1" />
+    </svg>
+  );
+}

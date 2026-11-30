@@ -38,7 +38,7 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 |---|---|
 | ![All 19 fitting kinds folded into compact tiles](docs/images/desktop-folded.png) | ![Results per item, totals, the metal list with sheet counts and the insulation list with costs](docs/images/totals.png) |
 
-On a phone the side panel becomes a column of round buttons at the screen edge, with a quick menu of common kinds and a searchable list of all of them.
+On a phone the side panel becomes a column of round buttons at the screen edge, with a quick menu of common kinds and a searchable list of all of them; one more round button above "+" fans out the card views (full, medium, tiles) and the sketches toggle.
 
 <img src="docs/images/phone.png" alt="Calculator on a phone: fitting card with its sketch and the round action buttons" width="320">
 
