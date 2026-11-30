@@ -44,12 +44,13 @@ function parseRow(v: unknown): FormRow | undefined {
   const saved = textMap(v.values);
   const values = Object.fromEntries(kindFields[kind].map((f) => [f.key, saved[f.key] ?? f.initial ?? ''])) as FormRow['values'];
   const row: FormRow = { id: v.id, kind, values, quantity: str(v.quantity) ?? '1', flow: '', zeta: '' };
-  const opt = (k: 'allowanceCount' | 'insulation' | 'position' | 'saddle' | 'steel') => {
+  const opt = (k: 'allowanceCount' | 'insulation' | 'position' | 'saddle' | 'steel' | 'cladding') => {
     const s = str(v[k]);
     if (s !== undefined) row[k] = s;
   };
   opt('allowanceCount');
   opt('insulation');
+  opt('cladding');
   // ADR 0121: a saved material code becomes its thickness («Зовнішній утеплювач N мм»)
   const legacy = row.insulation && defaultConfig.insulation.materials.find((m) => m.code === row.insulation);
   if (legacy) row.insulation = String(legacy.thicknessMm);
@@ -105,7 +106,7 @@ export function parseProject(text: string | null | undefined): SavedProject | un
       rows.push(row);
     }
   }
-  const prices = isObj(data.prices) ? { metal: textMap(data.prices.metal), insulation: legacyPrices(textMap(data.prices.insulation)) } : emptyPrices();
+  const prices = isObj(data.prices) ? { metal: textMap(data.prices.metal), insulation: legacyPrices(textMap(data.prices.insulation)), ...(typeof data.prices.cladding === 'string' ? { cladding: data.prices.cladding } : {}) } : emptyPrices();
   return { rows, settings: parseSettings(data.settings), prices };
 }
 

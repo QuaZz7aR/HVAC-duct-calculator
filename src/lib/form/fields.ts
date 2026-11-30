@@ -89,6 +89,8 @@ export interface FormRow {
   saddle?: string;
   /** Insulation material code (config.insulation.materials); empty or absent = not insulated. */
   insulation?: string;
+  /** Cladding over the insulation, for outdoor ducts (ADR 0124): '1' = on, empty or absent = off. Needs an insulation material. */
+  cladding?: string;
   /** Steel type (`steelTypes` in steel.ts, ADR 0120); empty or absent = galvanized. */
   steel?: string;
   /** Auto-filled fields (see auto-defaults.ts) that the user has typed over; they stop following the size. */
