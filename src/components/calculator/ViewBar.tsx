@@ -11,7 +11,7 @@ import type { CardView } from "./useCardView";
  */
 export function ViewBar({ view, twoColumns = false, onColumns, children }: { view: CardView; twoColumns?: boolean; onColumns?: (two: boolean) => void; children?: ReactNode }) {
   const { dict } = useI18n();
-  const mode = view.allMedium ? "medium" : view.allFolded ? "tile" : "full";
+  const mode = view.viewMode ?? (view.allMedium ? "medium" : view.allFolded ? "tile" : "full");
   const ic = "h-4 w-6";
   const seg = (on: boolean, label: string, onClick: () => void, icon: ReactNode, extra = "") => (
     <button type="button" aria-label={label} title={label} aria-pressed={on} onClick={onClick} className={`inline-flex h-9 w-10 items-center justify-center ${extra} ${on ? "bg-accent text-white" : "text-accent hover:bg-accent-soft"}`}>{icon}</button>

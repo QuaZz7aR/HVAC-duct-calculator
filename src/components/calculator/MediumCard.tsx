@@ -30,6 +30,8 @@ interface Props {
   justAdded: boolean;
   dragging?: boolean;
   dropTarget: { onDragOver: () => void };
+  /** opens the full card */
+  onExpand: () => void;
   onMove: (step: number) => void;
   onClone: () => void;
   onRemove: () => void;
@@ -41,7 +43,7 @@ interface Props {
  * Medium view of a card (ADR 0128): a larger sketch, the name, the main size inputs and the quantity, editable in place;
  * buttons in two rows as on the open card. The full name of each input is its title.
  */
-export function MediumCard({ row, position, first, last, outcome, handle, justAdded, dragging, dropTarget, onMove, onClone, onRemove, onValueChange, onQuantity }: Props) {
+export function MediumCard({ row, position, first, last, outcome, handle, justAdded, dragging, dropTarget, onExpand, onMove, onClone, onRemove, onValueChange, onQuantity }: Props) {
   const { dict } = useI18n();
   const btn = "!h-8 !w-9 !p-0 inline-flex items-center justify-center";
   const input = (key: string, label: string, title: string, value: string, onChange: (v: string) => void, placeholder?: string) => (
@@ -51,9 +53,9 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
     </label>
   );
   const thumb = (size: string) => (
-    <div className={`${size} shrink-0 rounded-md border border-line bg-background p-1`}>
+    <button type="button" onClick={onExpand} className={`${size} shrink-0 rounded-md border border-line bg-background p-1 hover:border-accent`} aria-label={dict.expandCard} title={dict.expandCard}>
       <FittingSketch kind={row.kind} view="iso" thumb />
-    </div>
+    </button>
   );
   const disabled = "disabled:cursor-default disabled:opacity-40";
   // two rows as on the open card (ADR 0080): move on top, clone and remove below; the view changes for all cards in the view bar
@@ -73,7 +75,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:h-20 sm:justify-between sm:gap-0 sm:self-center">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-2 sm:hidden">{handle}{thumb("h-16 w-24")}</span>
-          <span className="min-w-0 flex-1 text-sm font-medium leading-tight">
+          <span className="min-w-0 flex-1 cursor-pointer text-sm font-medium leading-tight hover:text-accent" onClick={onExpand} title={dict.expandCard}>
             {outcome && !outcome.ok && <span className="mr-1 text-red-600 dark:text-red-400" aria-label={dict.cardHasErrors} title={dict.cardHasErrors}>⚠</span>}
             <span className="text-muted">{position}.</span> {kindTitle(row.kind, dict)}
             {row.noSizes && <span className={warn} title={dict.import.noSizes}>⚠ {dict.import.noSizesShort}</span>}

@@ -13,7 +13,7 @@ export interface CardView {
   allSketchesOpen: boolean;
   allFolded: boolean;
   toggleSketch: (id: number) => void;
-  /** full card <-> small tile; a medium tile opens to the full card */
+  /** a folded card (tile or medium) opens to the full card; an opened card folds back to the view it was opened from */
   toggleFolded: (id: number) => void;
   /** folds to small tiles or opens */
   setFoldedMany: (ids: number[], value: boolean) => void;
@@ -24,12 +24,18 @@ export interface CardView {
   setModeMany?: (ids: number[], mode: CardMode) => void;
   allMedium?: boolean;
   setAllMedium?: (value: boolean) => void;
+  /** the view a full card was opened from, so its one fold button can return it there */
+  openedFrom?: (id: number) => CardMode | undefined;
+  /** the view last chosen for all cards; single cards opened from it do not change it */
+  viewMode?: CardMode;
 }
 
 /** View state only: per card, whether its sketches are open and how it shows; new rows follow the defaults. */
 export function useCardView(rows: FormRow[]): CardView {
   const [sketches, setSketches] = useState<Record<number, boolean>>({});
   const [modes, setModes] = useState<Record<number, CardMode>>({});
+  const [viewMode, setViewMode] = useState<CardMode>("full");
+  const [from, setFrom] = useState<Record<number, CardMode>>({});
   const [sketchDefault, setSketchDefault] = useState(sketchesOpenByDefault);
   const sketchOpen = (id: number) => sketches[id] ?? sketchDefault;
   const mode = (id: number): CardMode => modes[id] ?? "full";
@@ -44,7 +50,14 @@ export function useCardView(rows: FormRow[]): CardView {
     allFolded: rows.length > 0 && rows.every((r) => isFolded(r.id)),
     allMedium: rows.length > 0 && rows.every((r) => mode(r.id) === "medium"),
     toggleSketch: (id: number) => setSketches((s) => ({ ...s, [id]: !sketchOpen(id) })),
-    toggleFolded: (id: number) => setModeMany([id], isFolded(id) ? "full" : "tile"),
+    viewMode,
+    openedFrom: (id: number) => (mode(id) === "full" ? from[id] : undefined),
+    toggleFolded: (id: number) => {
+      if (isFolded(id)) {
+        setFrom((f) => ({ ...f, [id]: mode(id) }));
+        setModeMany([id], "full");
+      } else setModeMany([id], from[id] ?? "tile");
+    },
     setFoldedMany: (ids: number[], value: boolean) => setModeMany(ids, value ? "tile" : "full"),
     setModeMany,
     setAllSketches: (open: boolean) => {
@@ -52,10 +65,14 @@ export function useCardView(rows: FormRow[]): CardView {
       setSketches(Object.fromEntries(rows.map((r) => [r.id, open])));
     },
     setAllFolded: (value: boolean) => {
+      setFrom({});
+      setViewMode(value ? "tile" : "full");
       setModes(Object.fromEntries(rows.map((r) => [r.id, value ? "tile" : "full"])));
       if (value) scrollToList();
     },
     setAllMedium: (value: boolean) => {
+      setFrom({});
+      setViewMode(value ? "medium" : "full");
       setModes(Object.fromEntries(rows.map((r) => [r.id, value ? "medium" : "full"])));
       if (value) scrollToList();
     },

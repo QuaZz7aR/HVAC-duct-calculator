@@ -233,6 +233,7 @@ export function FittingList({ rows: listRows, view, outcome, onKindChange, onVal
       showSketch={sketchOpen(row.id)}
       collapsed={isFolded(row.id)}
       medium={modeOf(row.id) === "medium"}
+      canFold={!!view.openedFrom?.(row.id)}
       half={twoColumns}
       onToggleSketch={() => view.toggleSketch(row.id)}
       onToggleCollapsed={() => view.toggleFolded(row.id)}
