@@ -48,7 +48,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
   const btn = "!h-8 !w-9 !p-0 inline-flex items-center justify-center";
   const input = (key: string, label: string, title: string, value: string, onChange: (v: string) => void, placeholder?: string) => (
     <label key={key} className="flex w-[4.5rem] flex-col sm:w-auto sm:min-w-0 sm:max-w-[4.5rem] sm:flex-1" title={title}>
-      <span className="text-xs text-muted">{subs(label)}</span>
+      <span className="mb-1 text-xs leading-4 text-muted">{subs(label)}</span>
       <input className="h-8 w-full rounded-md border border-line bg-background px-2 font-mono text-sm" inputMode="decimal" aria-label={title} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
