@@ -7,7 +7,7 @@ export type FieldKey =
   | 'diameter' | 'smallDiameter' | 'width' | 'height' | 'smallWidth' | 'smallHeight'
   | 'length' | 'centerRadius' | 'innerRadius' | 'angle' | 'allowance'
   | 'branchDiameter' | 'branchWidth' | 'branchHeight' | 'maxPiece'
-  | 'offset' | 'ends' | 'partitions' | 'openFaces';
+  | 'offset' | 'ends' | 'partitions' | 'openFaces' | 'skirt';
 
 export interface FieldDef {
   key: FieldKey;
@@ -25,19 +25,27 @@ const angle: FieldDef = { key: 'angle', initial: '90' };
 // TODO(confirm): the 100 mm tap length is a form prefill only (Excel Квр / Пвр column J; ВСН 353-86 п. 1.5 / 2.5: h = 100 mm), not a core default.
 const tapLength: FieldDef = { key: 'length', initial: '100' };
 const maxPiece = (mm: number): FieldDef => ({ key: 'maxPiece', formOnly: true, initial: String(mm) });
+// TODO(confirm): casing length prefill of dampers and check valves (ADR 0122), config.valve
+const damperLength: FieldDef = { key: 'length', initial: String(defaultConfig.valve.damperMm) };
+const checkValveLength: FieldDef = { key: 'length', initial: String(defaultConfig.valve.checkValveMm) };
+const skirt: FieldDef = { key: 'skirt', initial: '0' };
 const reducerLength: FieldDef = { key: 'length', optional: true };
 
 export const kindOrder: FittingKind[] = [
   'roundStraight', 'rectStraight', 'roundElbow', 'rectElbow',
   'roundReducer', 'rectReducer', 'rectToRoundReducer', 'roundCap', 'rectCap',
   'roundTap', 'rectTap',
+  'roundDamper', 'rectDamper', 'roundCheckValve', 'rectCheckValve',
   'roundTee', 'roundTeeRectBranch', 'rectTee', 'rectTeeRoundBranch',
   'roundCross', 'roundCrossRectBranches', 'rectCross', 'rectCrossRoundBranches',
-  'rectBox', 'roundOffset', 'rectOffset',
+  'rectBox', 'roundOffset', 'rectOffset', 'rectHood', 'rectHoodRoundStub',
 ];
 
 /** BETA kinds (ADR 0113): formulas from open sources, not yet confirmed by the engineer; the UI marks them. */
-export const betaKinds: ReadonlySet<FittingKind> = new Set<FittingKind>(['rectBox', 'roundOffset', 'rectOffset']);
+export const betaKinds: ReadonlySet<FittingKind> = new Set<FittingKind>(['rectBox', 'roundOffset', 'rectOffset', 'rectHood', 'rectHoodRoundStub']);
+
+/** Kinds that are never insulated (a hood hangs in the room, ADR 0125): the card has no insulation choice and a stored one is ignored. */
+export const noInsulation: ReadonlySet<FittingKind> = new Set<FittingKind>(['rectHood', 'rectHoodRoundStub']);
 
 export const kindFields: Record<FittingKind, FieldDef[]> = {
   roundTee: [{ key: 'diameter' }, { key: 'branchDiameter' }, allowance],
@@ -54,6 +62,10 @@ export const kindFields: Record<FittingKind, FieldDef[]> = {
   rectCap: [{ key: 'width' }, { key: 'height' }, { key: 'length' }],
   roundTap: [{ key: 'diameter' }, tapLength],
   rectTap: [{ key: 'width' }, { key: 'height' }, tapLength],
+  roundDamper: [{ key: 'diameter' }, damperLength],
+  rectDamper: [{ key: 'width' }, { key: 'height' }, damperLength],
+  roundCheckValve: [{ key: 'diameter' }, checkValveLength],
+  rectCheckValve: [{ key: 'width' }, { key: 'height' }, checkValveLength],
   roundElbow: [{ key: 'diameter' }, { key: 'centerRadius' }, angle, allowance],
   rectElbow: [{ key: 'width' }, { key: 'height' }, { key: 'innerRadius' }, angle, allowance],
   roundReducer: [{ key: 'diameter' }, { key: 'smallDiameter' }, reducerLength, allowance],
@@ -65,6 +77,9 @@ export const kindFields: Record<FittingKind, FieldDef[]> = {
   rectBox: [{ key: 'width' }, { key: 'height' }, { key: 'length' }, { key: 'ends', initial: '2' }, { key: 'openFaces', initial: '0' }],
   roundOffset: [{ key: 'diameter' }, { key: 'length' }, { key: 'offset' }, allowance],
   rectOffset: [{ key: 'width' }, { key: 'height' }, { key: 'length' }, { key: 'offset' }, allowance],
+  // BETA, ADR 0125. TODO(confirm): no rim as the prefill
+  rectHood: [{ key: 'width' }, { key: 'height' }, { key: 'smallWidth' }, { key: 'smallHeight' }, { key: 'length' }, skirt, allowance],
+  rectHoodRoundStub: [{ key: 'width' }, { key: 'height' }, { key: 'smallDiameter' }, { key: 'length' }, skirt, allowance],
 };
 
 /** One form row; every value is the raw text the user typed. */
@@ -81,6 +96,10 @@ export interface FormRow {
   saddle?: string;
   /** Insulation material code (config.insulation.materials); empty or absent = not insulated. */
   insulation?: string;
+  /** Cladding over the insulation, for outdoor ducts (ADR 0124): '1' = on, empty or absent = off. Needs an insulation material. */
+  cladding?: string;
+  /** Steel type (`steelTypes` in steel.ts, ADR 0120); empty or absent = galvanized. */
+  steel?: string;
   /** Auto-filled fields (see auto-defaults.ts) that the user has typed over; they stop following the size. */
   manual?: FieldKey[];
   /** Position label typed by the user (П1, В2); empty or absent = the list number (ADR 0049). */

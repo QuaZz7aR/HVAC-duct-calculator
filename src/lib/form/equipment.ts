@@ -2,11 +2,11 @@ import { defaultConfig, type CalcConfig } from '../calc/config';
 import { equipmentInsulationArea, type Equipment, type EquipmentOpening } from '../calc/equipment';
 import type { InsulationGroup } from '../calc/insulation';
 import { equipmentItemSchema, validate } from '../validation';
-import { parseNumber, type Calculation } from './calculate';
+import { insulationMaterial, parseNumber, withMaterials, type Calculation } from './calculate';
 import type { FormIssue } from './messages';
 
 /**
- * Equipment rows (ADR 0120): an air handling unit, a duct heater, fan or cooler, kept apart from the fittings.
+ * Equipment rows (ADR 0126): an air handling unit, a duct heater, fan or cooler, kept apart from the fittings.
  * No metal, no thickness: the casing and its openings feed the insulation list only. Every value is the raw text the user typed.
  */
 export interface EquipmentOpeningText {
@@ -26,19 +26,19 @@ export interface EquipmentRow {
   height: string;
   openings: EquipmentOpeningText[];
   quantity: string;
-  /** insulation material code (config.insulation.materials); empty = not insulated */
+  /** external insulation thickness in mm as typed (ADR 0121), or a legacy material code; empty = not insulated */
   insulation: string;
 }
 
-// TODO(confirm): form prefills only - a mid-size air handling unit with two rect openings, insulated with the first material of the list
+// TODO(confirm): form prefills only - a mid-size air handling unit with two rect openings, 30 mm of external insulation
 export const newOpening = (shape: EquipmentOpeningText['shape'] = 'rect'): EquipmentOpeningText =>
   shape === 'rect' ? { shape, a: '400', b: '300' } : { shape, a: '250', b: '' };
 
-export function newEquipment(id: number, config: CalcConfig = defaultConfig): EquipmentRow {
+export function newEquipment(id: number): EquipmentRow {
   return {
     id, name: '', length: '1500', width: '800', height: '600',
     openings: [newOpening(), newOpening()],
-    quantity: '1', insulation: config.insulation.materials[0]?.code ?? '',
+    quantity: '1', insulation: '30',
   };
 }
 
@@ -46,6 +46,8 @@ export interface EquipmentResult {
   id: number;
   equipment: Equipment;
   quantity: number;
+  /** layer thickness in mm; 0 = not insulated */
+  thicknessMm: number;
   /** m2, one piece and times quantity; null = not insulated */
   insulation: { code: string; area: number; areaTotal: number } | null;
 }
@@ -79,8 +81,9 @@ export function calculateEquipmentRow(row: EquipmentRow, config: CalcConfig = de
       else issues.push({ ...i, path: head === 'equipment' ? i.path.slice(1) : i.path });
     }
   }
-  const material = row.insulation === '' ? null : (config.insulation.materials.find((m) => m.code === row.insulation) ?? null);
-  if (row.insulation !== '' && !material) issues.push({ code: 'insulation.unknown', path: ['insulation'] });
+  const code = row.insulation.trim();
+  const material = code === '' ? null : insulationMaterial(code, config);
+  if (code !== '' && !material) issues.push({ code: 'insulation.unknown', path: ['insulation'] });
   if (!v.ok || issues.length > 0) return { ok: false, id: row.id, issues };
 
   const { equipment, quantity } = v.value as { equipment: Equipment; quantity: number };
@@ -91,16 +94,22 @@ export function calculateEquipmentRow(row: EquipmentRow, config: CalcConfig = de
     if (!(Number.isFinite(area) && area > 0)) return { ok: false, id: row.id, issues: [{ code: 'equipment.openings', path: ['openings'] }] };
     insulation = { code: material.code, area, areaTotal: area * quantity };
   }
-  return { ok: true, result: { id: row.id, equipment, quantity, insulation } };
+  return { ok: true, result: { id: row.id, equipment, quantity, thicknessMm: material?.thicknessMm ?? 0, insulation } };
 }
+
+const thicknessOf = (o: EquipmentOutcome) => (o.ok ? o.result.thicknessMm : 0);
 
 /** The insulation list of the fittings plus the equipment, per material in the order of `config.insulation.materials`. */
 export function withEquipment(groups: InsulationGroup[], equipment: EquipmentOutcome[], config: CalcConfig = defaultConfig): InsulationGroup[] {
   const byCode = new Map(groups.map((g) => [g.code, g.area]));
+  const used = groups.map((g) => ({ code: g.code, thicknessMm: g.thicknessMm }));
   for (const o of equipment) {
-    if (o.ok && o.result.insulation) byCode.set(o.result.insulation.code, (byCode.get(o.result.insulation.code) ?? 0) + o.result.insulation.areaTotal);
+    if (!o.ok || !o.result.insulation) continue;
+    const { code, areaTotal } = o.result.insulation;
+    byCode.set(code, (byCode.get(code) ?? 0) + areaTotal);
+    used.push({ code, thicknessMm: thicknessOf(o) });
   }
-  return config.insulation.materials
+  return withMaterials(config, used).insulation.materials
     .filter((m) => byCode.has(m.code))
     .map((m) => ({ code: m.code, thicknessMm: m.thicknessMm, area: byCode.get(m.code)! }));
 }

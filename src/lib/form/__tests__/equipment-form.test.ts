@@ -12,7 +12,7 @@ const air = { temperatureC: '20', pressurePa: '101325' };
 const row = (patch: Partial<EquipmentRow> = {}): EquipmentRow => ({ ...newEquipment(1), ...patch });
 const mf30 = defaultConfig.insulation.materials.find((m) => m.code === 'mf30')!;
 
-describe('equipment rows (ADR 0120)', () => {
+describe('equipment rows (ADR 0126)', () => {
   it('a new row is a casing with two rect openings, insulated', () => {
     const o = calculateEquipmentRow(newEquipment(1));
     expect(o.ok).toBe(true);

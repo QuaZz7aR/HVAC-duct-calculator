@@ -1,8 +1,9 @@
+import { steelTypes, toSteel } from "@/lib/form/steel";
 import { defaultConfig } from "@/lib/calc/config";
 import { ChevronIcon, CloneIcon, TrashIcon } from "./ViewIcons";
 import { autoKey, isAuto } from "@/lib/form/auto-defaults";
 import { fieldColumns, isLongLabel } from "@/lib/form/layout";
-import { hasAllowance, isTap, kindFields, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
+import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
 import type { RowOutcome } from "@/lib/form/calculate";
 import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
@@ -93,7 +94,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
   // the (авто) hint or the reset link sits after the label, so reserve room for the longer one on the suggested field
   // a hidden field with an error stays visible in the simple mode, so it can be fixed (ADR 0082)
   const hasIssue = (key: string) => !!outcome && !outcome.ok && outcome.issues.some((i) => i.path.includes(key));
-  const labels = [dict.order.position, ...kindFields[row.kind].map((f) => fieldLabel(f) + (autoKey(row.kind) === f.key ? ` ${dict.autoValue.length > dict.resetAuto.length ? `(${dict.autoValue})` : dict.resetAuto}` : "")), ...(hasAllowance(row.kind) ? [dict.allowanceCount.field] : []), ...(saddleKinds.has(row.kind) ? [isTap(row.kind) ? dict.saddle.tapField : dict.saddle.teeField] : []), dict.quantity, dict.insulation.field];
+  const labels = [dict.order.position, ...kindFields[row.kind].map((f) => fieldLabel(f) + (autoKey(row.kind) === f.key ? ` ${dict.autoValue.length > dict.resetAuto.length ? `(${dict.autoValue})` : dict.resetAuto}` : "")), ...(hasAllowance(row.kind) ? [dict.allowanceCount.field] : []), ...(saddleKinds.has(row.kind) ? [isTap(row.kind) ? dict.saddle.tapField : dict.saddle.teeField] : []), dict.quantity, dict.insulation.field, dict.steel.field, ...(row.insulation || row.cladding === "1" ? [dict.insulation.cladding.field] : [])];
   if (collapsed) {
     // one compact tile: number, kind and the typed values; the whole tile expands the card
     const summary = [...kindFields[row.kind].map((f) => row.values[f.key] ?? ""), row.quantity].map((v) => v || "–").join(" · ");
@@ -230,15 +231,28 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
           </label>
         )}
         <TextField label={dict.quantity} info={dict.help.fields.quantity} inputMode="numeric" value={row.quantity} onChange={(quantity) => onPatch({ quantity })} />
-        <label className={`${hasIssue("insulation") ? "" : "adv-only "}col-span-2 flex flex-col justify-end sm:col-span-1`}>
-          <span className={labelClass}>{dict.insulation.field}<Info text={dict.help.fields.insulation} /></span>
-          <select className={selectClass} value={row.insulation ?? ""} onChange={(e) => onPatch({ insulation: e.target.value })}>
-            <option value="" className="bg-panel text-foreground">{dict.insulation.none}</option>
-            {defaultConfig.insulation.materials.map((m) => (
-              <option key={m.code} value={m.code} className="bg-panel text-foreground">{dict.insulation.materials[m.code] ?? m.code}</option>
+        {!noInsulation.has(row.kind) && (
+        <div className={hasIssue("insulation") ? "contents" : "adv-only contents"}>
+          <TextField label={dict.insulation.field} info={dict.help.fields.insulation} value={insulationText(row.insulation)} placeholder={dict.insulation.none} onChange={(insulation) => onPatch({ insulation })} />
+        </div>
+        )}
+        <label className="adv-only flex flex-col justify-end">
+          <span className={labelClass}>{dict.steel.field}<Info text={dict.steel.info} /></span>
+          <select className={selectClass} value={toSteel(row.steel)} onChange={(e) => onPatch({ steel: e.target.value })}>
+            {steelTypes.map((t) => (
+              <option key={t} value={t} className="bg-panel text-foreground">{dict.steel.types[t]}</option>
             ))}
           </select>
         </label>
+        {!noInsulation.has(row.kind) && (row.insulation || row.cladding === "1") && (
+          <label className={`${hasIssue("cladding") ? "" : "adv-only "}col-span-2 flex flex-col justify-end sm:col-span-1`}>
+            <span className={labelClass}>{dict.insulation.cladding.field}<Info text={dict.insulation.cladding.info} /></span>
+            <select className={selectClass} value={row.cladding === "1" ? "1" : ""} onChange={(e) => onPatch({ cladding: e.target.value })}>
+              <option value="" className="bg-panel text-foreground">{dict.insulation.cladding.off}</option>
+              <option value="1" className="bg-panel text-foreground">{dict.insulation.cladding.on}</option>
+            </select>
+          </label>
+        )}
       </div>
       {showSketch && <div className="hidden sm:block">{sketch}</div>}
       {outcome && !outcome.ok && <ErrorList issues={outcome.issues} />}
@@ -252,4 +266,10 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
       )}
     </div>
   );
+}
+
+/** A legacy material code shows as its thickness; typing replaces it (ADR 0121). */
+function insulationText(value: string | undefined) {
+  const legacy = defaultConfig.insulation.materials.find((m) => m.code === value);
+  return legacy ? String(legacy.thicknessMm) : (value ?? "");
 }

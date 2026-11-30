@@ -13,6 +13,12 @@ export type AllowanceCount = 0 | 1 | 2;
 export type Fitting =
   | { kind: 'roundStraight'; diameter: number; length: number }
   | { kind: 'rectStraight'; width: number; height: number; length: number }
+  // Dampers and check valves (ADR 0122): a bought or shop-made unit, counted by pieces; only its casing is a short duct
+  // `length` long (form prefill `config.valve`, TODO(confirm)), so metal and insulation are those of a straight of that length.
+  | { kind: 'roundDamper'; diameter: number; length: number }
+  | { kind: 'rectDamper'; width: number; height: number; length: number }
+  | { kind: 'roundCheckValve'; diameter: number; length: number }
+  | { kind: 'rectCheckValve'; width: number; height: number; length: number }
   | { kind: 'roundCap'; diameter: number; length: number }
   | { kind: 'rectCap'; width: number; height: number; length: number }
   // Standalone branch-in collar (Excel Квр, Пвр): a short stub inserted into a cut-out of a main duct; `length` is the stub length (default 100 mm in the form).
@@ -67,7 +73,11 @@ export type Fitting =
   | { kind: 'rectBox'; width: number; height: number; length: number; ends: 0 | 1 | 2; partitions: number; openFaces?: 0 | 1 }
   // BETA (ADR 0113). Offsets («утка»): axial length `length`, shift `offset` of the axis. Rect: `width` is the side in the offset plane.
   | { kind: 'roundOffset'; diameter: number; length: number; offset: number; allowance: number; allowanceCount?: AllowanceCount }
-  | { kind: 'rectOffset'; width: number; height: number; length: number; offset: number; allowance: number; allowanceCount?: AllowanceCount };
+  | { kind: 'rectOffset'; width: number; height: number; length: number; offset: number; allowance: number; allowanceCount?: AllowanceCount }
+  // BETA (ADR 0125). Exhaust hood («зонт»): a pyramid from the open rect bottom width x height up to the stub (rect or round) over the height `length`,
+  // `skirt` = vertical rim under the bottom edge (0 = none). Not insulated. Allowance strips at the counted ends, like a reducer.
+  | { kind: 'rectHood'; width: number; height: number; smallWidth: number; smallHeight: number; length: number; skirt: number; allowance: number; allowanceCount?: AllowanceCount }
+  | { kind: 'rectHoodRoundStub'; width: number; height: number; smallDiameter: number; length: number; skirt: number; allowance: number; allowanceCount?: AllowanceCount };
 
 export interface AirConditions {
   density: number; // kg/m3

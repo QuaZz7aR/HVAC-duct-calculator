@@ -2,7 +2,7 @@
 
 **English** · [Українська](README.uk.md)
 
-A web calculator for sheet-metal ductwork. You list the duct fittings of a ventilation system (straight ducts, elbows, reducers, tees, crosses, caps, branch-in collars) with their sizes, and it returns the sheet-metal area of every item, the metal thickness by the Ukrainian norm, a metal list grouped by thickness with the number of sheets to order, the insulation area and a cost estimate from your own prices.
+A web calculator for sheet-metal ductwork. You list the duct fittings of a ventilation system (straight ducts, elbows, reducers, tees, crosses, caps, branch-in collars, dampers and check valves) with their sizes, and it returns the sheet-metal area of every item, the metal thickness by the Ukrainian norm, a metal list grouped by thickness with the number of sheets to order, the insulation area and a cost estimate from your own prices.
 
 **Live:** https://hvac-duct-calculator-rho.vercel.app
 
@@ -15,9 +15,10 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 - **Metal area per item.** Developed surface of each fitting from its geometry, with the connection allowance for flanges and the cutting coefficient for elbows; taps include the flat ring around the stub. Long straights are split into shop pieces (3 m round, 1.25 m rect by default, editable), e.g. 22.5 m = 7 × 3 m + 1 × 1.5 m. Reducers, tees and crosses show two numbers: the actual area and the metal consumption (reducers at least 300 mm long, tees without the branch cut-out), which the order, the sheets and the price use.
 - **Metal thickness.** Looked up from the table of ДБН В.2.5-67:2013, annex Ц (round: by diameter, rectangular: by the larger side). The engineer's own table is available as an option (rectangular parts by the equivalent diameter, as in his orders). Each elbow, reducer, tee and cross can count the flange allowance at 2, 1 or 0 ends.
 - **Metal list by thickness.** Area per thickness, area to order with a margin (20 % by default) and the number of sheets for the chosen sheet size (1000 × 2000, 1250 × 2500 or 1500 × 3000).
-- **Insulation area (beta).** Pick an insulation material per item (six from the engineer's spreadsheet); the outer surface of the layer is the metal geometry with each size increased by twice the layer thickness. Area per item, a list per material and a total. The model will be refined with the engineer.
+- **Insulation area (beta).** Type the thickness of the external insulation per item (the material is yours to choose); the outer surface of the layer is the metal geometry with each size increased by twice the layer thickness. Area per item, a list per thickness and a total. The model will be refined with the engineer. Outdoor ducts can take a cladding sheet over the insulation (beta): its area is the outer surface of the layer, shown and priced as its own line.
 - **Equipment (beta).** Air handling units, duct heaters, fans and coolers go into their own block: outer sizes and the duct openings (round or rectangular). No metal is counted, only the casing insulation (outer surface of the layer less the openings), added to the insulation list and its cost.
-- **Cost estimate.** Enter your own price per m² (UAH) for each sheet thickness and insulation material: cost per line and in total. Metal is priced on the area to order (the consumption with the margin). No prices are preset.
+- **Steel type.** In the advanced mode each item can be galvanized (default), stainless, black or pre-painted steel; the metal list, sheet count and prices are kept per steel and thickness.
+- **Cost estimate.** Enter your own price per m² (UAH) for each sheet thickness and insulation thickness: cost per line and in total. Metal is priced on the area to order (the consumption with the margin). No prices are preset.
 - **Input warnings.** Unusual but valid input (aspect ratio of 3 and above, over 6.3, a side over 2000 mm, a large elbow radius) is flagged and never changed.
 - **Import from Excel or PDF.** Load a ready-made spec (.xlsx, .csv or a PDF with text, not a scan): the site finds the columns (type code or name, sizes, length, quantity, system and number), recognises the fitting kinds from the engineer's codes and from names such as «КО 90 Д150», shows every row and lets you pick a kind for the ones it does not know. The file is read in the browser and never uploaded.
 - **Numbering by systems.** One button gives the positions «system-number» (ПВ1-1, ПВ1-2): to the empty ones only or to all again, with a preview first.
@@ -25,6 +26,7 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 - **Help with video.** «Як користуватися» beside the title (a round «?» on a phone) walks through six steps, seven on a phone, each with a short clip of the real interface.
 - **Export.** Download the results as an Excel file (specification with totals, metal list by thickness, insulation list) or print them / save as PDF.
 - **Saved in your browser.** The list, its order and positions, the settings and the prices are kept in this browser between visits (nothing is sent anywhere); «Delete all» starts over.
+- **Suggestions.** «Suggest an idea» at the bottom of the page sends a short note to the author by e-mail (only what you type there is sent).
 - **Simple and advanced mode.** The simple mode (default) shows only sizes, quantity and the metal figures; the advanced mode adds the calculation settings, allowances, insulation and prices. The choice is remembered in the browser; hidden values still count.
 - **Start.** A new project opens empty: add fittings from the side panel or import a specification; the project is kept in your browser.
 - **Sketches.** Each fitting card shows a thumbnail of its isometric sketch; a click opens the full sketch with the dimension letters used in the form.
@@ -39,9 +41,9 @@ On a phone the side panel becomes a column of round buttons at the screen edge, 
 
 ## Supported fittings
 
-22 kinds (3 of them beta), named by the designations a Ukrainian spec uses.
+28 kinds (5 of them beta), named by the designations a Ukrainian spec uses.
 
-In the English interface the same kinds have short English codes (C = circular, R = rectangular): CD, RD ducts; CE, RE elbows; CR, RR, RC reducers; CTap, RTap collars; CT, CRT, RT, RCT tees; CX, CRX, RX, RCX crosses; RA adapter / box, CO, RO offsets.
+In the English interface the same kinds have short English codes (C = circular, R = rectangular): CD, RD ducts; CE, RE elbows; CR, RR, RC reducers; CTap, RTap collars; CDM, RDM dampers; CCV, RCV check valves; CT, CRT, RT, RCT tees; CX, CRX, RX, RCX crosses; RA adapter / box, CO, RO offsets; RH, RHC exhaust hoods.
 
 | Group | Kinds |
 |---|---|
@@ -50,8 +52,9 @@ In the English interface the same kinds have short English codes (C = circular, 
 | Reducers | round (КП), rectangular (ПП), rectangular to round (ППК) |
 | Caps | round, rectangular |
 | Branch-in collars | round (Квр), rectangular (Пвр) |
+| Dampers and check valves | round damper (КДК), rectangular damper (ПДК), round check valve (КЗК), rectangular check valve (ПЗК): the casing as a short duct (200 mm by default), counted by pieces |
 | Tees | round (КТ), round with a rectangular branch (КПТ), rectangular (ПТ), rectangular with a round branch (ПКТ) |
-| Beta | adapter / box (ПА), round offset (КУ), rectangular offset (ПУ): formulas from open sources, not yet confirmed by the engineer |
+| Beta | adapter / box (ПА), round offset (КУ), rectangular offset (ПУ), exhaust hood with a rectangular (ЗнП) or round (ЗнК) stub, not insulated: formulas from open sources, not yet confirmed by the engineer |
 | Crosses | round with round branches (ККХ), round with rectangular branches (КПХ), rectangular with rectangular branches (ППХ), rectangular with round branches (ПКХ) |
 
 Tees and crosses subtract the branch openings from the main duct; thickness follows the main duct.
@@ -97,6 +100,8 @@ npm test           # unit tests (Vitest)
 npm run typecheck
 npm run lint
 ```
+
+The suggestions form needs `RESEND_API_KEY` and `FEEDBACK_TO` in the environment (a free [Resend](https://resend.com) key and the address that receives the letters); without them it is simply hidden.
 
 ## Roadmap
 

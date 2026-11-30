@@ -1,7 +1,7 @@
 import { mmToM } from './units';
 
 /**
- * Equipment (ADR 0120): an air handling unit, a duct heater, fan or cooler. No metal is made for it; only its insulation is counted.
+ * Equipment (ADR 0126): an air handling unit, a duct heater, fan or cooler. No metal is made for it; only its insulation is counted.
  * Sizes in mm: the outer casing length x width x height and the duct openings on its faces (usually 2 or 4).
  */
 export type EquipmentOpening = { shape: 'round'; diameter: number } | { shape: 'rect'; width: number; height: number };

@@ -17,12 +17,17 @@ export interface FittingWarning {
 function rectEnds(f: Fitting): { w: number; h: number }[] {
   switch (f.kind) {
     case 'rectStraight':
+    case 'rectDamper':
+    case 'rectCheckValve':
     case 'rectCap':
     case 'rectTap':
     case 'rectElbow':
     case 'rectToRoundReducer':
     case 'rectBox':
     case 'rectOffset':
+    case 'rectHood':
+    case 'rectHoodRoundStub':
+      // a hood: the bottom only, its stub is a plain duct size
       return [{ w: f.width, h: f.height }];
     case 'rectTee':
     case 'rectCross':

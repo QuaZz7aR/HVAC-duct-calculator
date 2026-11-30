@@ -21,25 +21,27 @@ import { InsulationList } from "./calculator/InsulationList";
 import { EquipmentList } from "./calculator/EquipmentList";
 import { KindRail } from "./calculator/KindPalette";
 import { Totals } from "./calculator/Totals";
+import { FeedbackButton } from "./calculator/FeedbackDialog";
 import { PhoneActions } from "./calculator/PhoneActions";
 import { useCalculator } from "./calculator/useCalculator";
 import { useCardView } from "./calculator/useCardView";
 
-export function Calculator() {
+/** `feedback`: the server has the mail settings, so the suggestions form is shown (ADR 0123). */
+export function Calculator({ feedback = false }: { feedback?: boolean }) {
   return (
     <I18nProvider>
       <ThemeProvider>
       <ModeProvider>
-        <CalculatorPage />
+        <CalculatorPage feedback={feedback} />
       </ModeProvider>
       </ThemeProvider>
     </I18nProvider>
   );
 }
 
-function CalculatorPage() {
+function CalculatorPage({ feedback }: { feedback: boolean }) {
   const { dict } = useI18n();
-  const { equipment, equipmentOutcome, addEquipmentRow, updateEquipment, removeEquipment, loaded, rows, settings, setSettings, settingsIssues, calc, outcome, update, setKind, setValue, resetValue, addRow, countOf, lastAddedId, cloneRow, importRows, clearRows, numberRows, removeRow, moveRow, dropRows, prices, costs, setMetalPrice, setInsulationPrice } = useCalculator();
+  const { equipment, equipmentOutcome, addEquipmentRow, updateEquipment, removeEquipment, loaded, rows, settings, setSettings, settingsIssues, calc, outcome, update, setKind, setValue, resetValue, addRow, countOf, lastAddedId, cloneRow, importRows, clearRows, numberRows, removeRow, moveRow, dropRows, prices, costs, setMetalPrice, setInsulationPrice, setCladdingPrice } = useCalculator();
 
   const exportProps = { rows, outcome, calc, pricing: costs, settings, equipment };
   const { mode } = useMode();
@@ -101,7 +103,7 @@ function CalculatorPage() {
           onDrop={dropRows}
         />
         </div>
-        {/* equipment (ADR 0120): apart from the fittings, insulation only, so advanced mode like the insulation */}
+        {/* equipment (ADR 0126): apart from the fittings, insulation only, so advanced mode like the insulation */}
         <div className="adv-only print-hide">
           <EquipmentList rows={equipment} outcome={equipmentOutcome} onAdd={addEquipmentRow} onPatch={updateEquipment} onRemove={removeEquipment} />
         </div>
@@ -112,12 +114,15 @@ function CalculatorPage() {
           <Totals calc={calc} pricing={costs} priceIssues={costs.issues} settings={settings} onSettings={setSettings} />
           <SheetList groups={calc.sheetList} prices={prices.metal} costs={costs.metal} onPrice={setMetalPrice} settings={settings} onSettings={setSettings} />
           <div className="adv-only min-w-0">
-          <InsulationList groups={calc.insulationList} prices={prices.insulation} costs={costs.insulation} onPrice={setInsulationPrice} />
+          <InsulationList groups={calc.insulationList} prices={prices.insulation} costs={costs.insulation} onPrice={setInsulationPrice} cladding={{ area: calc.totalCladdingArea, price: prices.cladding ?? "", cost: costs.cladding, onPrice: setCladdingPrice }} />
           </div>
         </div>
         </div>
 
-        <footer className="text-xs text-muted">{dict.footer}</footer>
+        <footer className="space-y-3 text-xs text-muted">
+          {feedback && <FeedbackButton />}
+          <p>{dict.footer}</p>
+        </footer>
       </main>
       <div className="print-hide contents"><PhoneActions view={view} hasRows={rows.length > 0} count={countOf} onAdd={addRow} /></div>
     </div>

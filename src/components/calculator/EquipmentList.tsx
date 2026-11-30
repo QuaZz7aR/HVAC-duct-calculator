@@ -1,4 +1,3 @@
-import { defaultConfig } from "@/lib/calc/config";
 import type { EquipmentOutcome, EquipmentOpeningText, EquipmentRow } from "@/lib/form/equipment";
 import { newOpening } from "@/lib/form/equipment";
 import type { FormIssue } from "@/lib/form/messages";
@@ -28,7 +27,7 @@ function issueField(i: FormIssue, dict: Dictionary): string {
 }
 
 /**
- * Equipment (ADR 0120): its own framed block under the fittings, insulation only. Advanced mode, as the insulation it feeds
+ * Equipment (ADR 0126): its own framed block under the fittings, insulation only. Advanced mode, as the insulation it feeds
  * (ADR 0082); the rows still count in the simple mode.
  */
 export function EquipmentList({ rows, outcome, onAdd, onPatch, onRemove }: Props) {
@@ -65,15 +64,7 @@ export function EquipmentList({ rows, outcome, onAdd, onPatch, onRemove }: Props
                 <TextField label={e.width} value={row.width} onChange={(v) => onPatch(row.id, { width: v })} />
                 <TextField label={e.height} value={row.height} onChange={(v) => onPatch(row.id, { height: v })} />
                 <TextField label={dict.quantity} value={row.quantity} inputMode="numeric" onChange={(v) => onPatch(row.id, { quantity: v })} />
-                <label className="col-span-2 flex flex-col justify-end sm:col-span-1">
-                  <span className={labelClass}>{dict.insulation.field}</span>
-                  <select className={selectClass} value={row.insulation} onChange={(ev) => onPatch(row.id, { insulation: ev.target.value })}>
-                    <option value="" className="bg-panel text-foreground">{dict.insulation.none}</option>
-                    {defaultConfig.insulation.materials.map((m) => (
-                      <option key={m.code} value={m.code} className="bg-panel text-foreground">{dict.insulation.materials[m.code] ?? m.code}</option>
-                    ))}
-                  </select>
-                </label>
+                <div className="col-span-2 sm:col-span-1"><TextField label={dict.insulation.field} value={row.insulation} placeholder={dict.insulation.none} onChange={(v) => onPatch(row.id, { insulation: v })} /></div>
               </div>
               <fieldset className="mt-3">
                 <legend className={labelClass}>{e.openings}<Info text={e.openingsInfo} /></legend>

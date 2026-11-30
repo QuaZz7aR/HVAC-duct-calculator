@@ -1,4 +1,4 @@
-# 0120. Equipment: casing insulation only, apart from the fittings
+# 0126. Equipment: casing insulation only, apart from the fittings
 
 - Status: Accepted (beta; formula and prefills `TODO(confirm)`)
 - Date: 2026-11-27

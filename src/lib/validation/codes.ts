@@ -19,12 +19,14 @@ export const errorCodes = [
   'input.unknownKey',
   'input.invalid',
   'insulation.unknown',
+  'cladding.noInsulation',
   'box.ends',
   'box.partitions',
   'box.openFaces',
   'saddle.invalid',
   'offset.negative',
   'equipment.openings',
+  'skirt.negative',
 ] as const;
 
 export type ErrorCode = (typeof errorCodes)[number];

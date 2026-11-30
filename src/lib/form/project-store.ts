@@ -3,6 +3,7 @@ import { defaultConfig } from '../calc/config';
 import { defaultSettings, sheetKey, thicknessTables, type SettingsText } from './settings';
 import { emptyPrices, type PriceText } from './price';
 import type { EquipmentOpeningText, EquipmentRow } from './equipment';
+import { externalCode } from './calculate';
 
 /** localStorage key of the saved project (ADR 0101). */
 export const projectKey = 'project';
@@ -14,7 +15,7 @@ export interface SavedProject {
   rows: FormRow[];
   settings: SettingsText;
   prices: PriceText;
-  /** equipment rows (ADR 0120); absent in projects saved before it = none */
+  /** equipment rows (ADR 0126); absent in projects saved before it = none */
   equipment?: EquipmentRow[];
 }
 
@@ -47,14 +48,19 @@ function parseRow(v: unknown): FormRow | undefined {
   const saved = textMap(v.values);
   const values = Object.fromEntries(kindFields[kind].map((f) => [f.key, saved[f.key] ?? f.initial ?? ''])) as FormRow['values'];
   const row: FormRow = { id: v.id, kind, values, quantity: str(v.quantity) ?? '1', flow: '', zeta: '' };
-  const opt = (k: 'allowanceCount' | 'insulation' | 'position' | 'saddle') => {
+  const opt = (k: 'allowanceCount' | 'insulation' | 'position' | 'saddle' | 'steel' | 'cladding') => {
     const s = str(v[k]);
     if (s !== undefined) row[k] = s;
   };
   opt('allowanceCount');
   opt('insulation');
+  opt('cladding');
+  // ADR 0121: a saved material code becomes its thickness («Зовнішній утеплювач N мм»)
+  const legacy = row.insulation && defaultConfig.insulation.materials.find((m) => m.code === row.insulation);
+  if (legacy) row.insulation = String(legacy.thicknessMm);
   opt('position');
   opt('saddle');
+  opt('steel');
   if (Array.isArray(v.manual)) row.manual = v.manual.filter((k): k is FieldKey => typeof k === 'string' && keys.has(k));
   if (v.preset === true) row.preset = true;
   if (v.noSizes === true) row.noSizes = true;
@@ -116,10 +122,21 @@ export function parseProject(text: string | null | undefined): SavedProject | un
       rows.push(row);
     }
   }
-  const prices = isObj(data.prices) ? { metal: textMap(data.prices.metal), insulation: textMap(data.prices.insulation) } : emptyPrices();
+  const prices = isObj(data.prices) ? { metal: textMap(data.prices.metal), insulation: legacyPrices(textMap(data.prices.insulation)), ...(typeof data.prices.cladding === 'string' ? { cladding: data.prices.cladding } : {}) } : emptyPrices();
   const ids = new Set<number>();
   const equipment = (Array.isArray(data.equipment) ? data.equipment : [])
     .map(parseEquipment)
     .filter((e): e is EquipmentRow => e !== undefined && !ids.has(e.id) && (ids.add(e.id), true));
   return { rows, settings: parseSettings(data.settings), prices, equipment };
+}
+
+/** ADR 0121: prices saved by material code move to the thickness line; the first price of a thickness wins. */
+function legacyPrices(map: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [code, text] of Object.entries(map)) {
+    const m = defaultConfig.insulation.materials.find((x) => x.code === code);
+    const key = m ? externalCode(m.thicknessMm) : code;
+    if (!(key in out) || !m) out[key] = text;
+  }
+  return out;
 }

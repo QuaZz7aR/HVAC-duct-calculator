@@ -43,6 +43,10 @@ export function createSchemas(config: CalcConfig) {
     [
       obj({ kind: z.literal('roundStraight'), diameter: size(), length: size() }),
       obj({ kind: z.literal('rectStraight'), width: size(), height: size(), length: size() }),
+      obj({ kind: z.literal('roundDamper'), diameter: size(), length: size() }),
+      obj({ kind: z.literal('rectDamper'), width: size(), height: size(), length: size() }),
+      obj({ kind: z.literal('roundCheckValve'), diameter: size(), length: size() }),
+      obj({ kind: z.literal('rectCheckValve'), width: size(), height: size(), length: size() }),
       obj({ kind: z.literal('roundCap'), diameter: size(), length: size() }),
       obj({ kind: z.literal('rectCap'), width: size(), height: size(), length: size() }),
       obj({ kind: z.literal('roundTap'), diameter: size(), length: size(), mainDiameter: size().optional() }),
@@ -71,6 +75,28 @@ export function createSchemas(config: CalcConfig) {
         height: size(),
         length: size(),
         offset: z.number({ error: typeError('field.invalid') }).gte(0, { error: 'offset.negative' }),
+        allowance: allowance(),
+        allowanceCount: allowanceCount(),
+      }),
+      // BETA, ADR 0125: exhaust hoods; `length` is the height of the pyramid, `skirt` the rim under it
+      obj({
+        kind: z.literal('rectHood'),
+        width: size(),
+        height: size(),
+        smallWidth: size(),
+        smallHeight: size(),
+        length: size(),
+        skirt: z.number({ error: typeError('field.invalid') }).gte(0, { error: 'skirt.negative' }).default(0),
+        allowance: allowance(),
+        allowanceCount: allowanceCount(),
+      }),
+      obj({
+        kind: z.literal('rectHoodRoundStub'),
+        width: size(),
+        height: size(),
+        smallDiameter: size(),
+        length: size(),
+        skirt: z.number({ error: typeError('field.invalid') }).gte(0, { error: 'skirt.negative' }).default(0),
         allowance: allowance(),
         allowanceCount: allowanceCount(),
       }),
@@ -219,7 +245,7 @@ export function createSchemas(config: CalcConfig) {
   const sheetListItem = obj({ fitting, quantity });
   const sheetList = z.array(sheetListItem, { error: 'field.invalid' });
 
-  // equipment (ADR 0120): casing sizes and the duct openings on it; insulation only
+  // equipment (ADR 0126): casing sizes and the duct openings on it; insulation only
   const opening = z.discriminatedUnion(
     'shape',
     [obj({ shape: z.literal('round'), diameter: size() }), obj({ shape: z.literal('rect'), width: size(), height: size() })],

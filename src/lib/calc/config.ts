@@ -100,12 +100,20 @@ export interface CalcConfig {
   tap: TapConfig;
   /** Longest straight piece the shop makes, mm, form default only (ADR 0045); 0 = no split. Area never depends on it. */
   straightPiece: { roundMm: number; rectMm: number };
+  /** Form prefill of the casing length of dampers and check valves, mm (ADR 0122); not a core default. */
+  valve: { damperMm: number; checkValveMm: number };
   thickness: ThicknessTable;
   wasteFactor: WasteFactorTable;
   warnings: WarningConfig;
   order: OrderConfig;
   elbowRadius: ElbowRadiusConfig;
   insulation: InsulationConfig;
+  cladding: CladdingConfig;
+}
+
+/** Cladding over the insulation of outdoor ducts (ADR 0124): the overlap on top of the outer surface of the layer. */
+export interface CladdingConfig {
+  overlapPercent: number; // extra sheet for the seams and overlaps of the cladding, % of the outer surface; 0 = none
 }
 
 /**
@@ -172,6 +180,8 @@ export const defaultConfig: CalcConfig = {
   tap: { ringWidthMm: 50 },
   // TODO(confirm): no norm (ДБН В.2.5-67 sets no piece length); 3 m spiral round and 1.25 m rect (sheet width) are what the engineer's orders use (2026-11-12)
   straightPiece: { roundMm: 3000, rectMm: 1250 },
+  // TODO(confirm): typical casing length of a damper and a check valve (catalogue units are about 200-300 mm long)
+  valve: { damperMm: 200, checkValveMm: 200 },
   thickness: dbnThickness,
   wasteFactor: {
     version: 'placeholder-2', // 2: `default` became the user's seam allowance
@@ -217,6 +227,10 @@ export const defaultConfig: CalcConfig = {
       { code: 'mf30', thicknessMm: 30 }, // мінеральна вата фольгована 30 мм
       { code: 'mf50', thicknessMm: 50 },
     ],
+  },
+  cladding: {
+    // TODO(confirm): no source for the overlap of cladding sheets yet; 0 = the outer surface of the insulation only
+    overlapPercent: 0,
   },
   order: {
     // engineer (2026-10-19): the 20 % is "probably the margin for ordering metal"
