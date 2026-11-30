@@ -1,5 +1,5 @@
 /**
- * Reference values for the BETA exhaust hoods of ADR 0120 (rectHood, rectHoodRoundStub).
+ * Reference values for the BETA exhaust hoods of ADR 0125 (rectHood, rectHoodRoundStub).
  * SOURCE OF TRUTH - do not edit expected values to make a test pass.
  *
  * - Sizes in mm, `area` in m2, pure geometry: no cutting-waste factor, Math.PI; `centerline` in m (the height).
