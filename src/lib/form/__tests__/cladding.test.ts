@@ -17,7 +17,7 @@ const duct = (over: Partial<FormRow> = {}): FormRow => ({
 const straight = { kind: 'roundStraight', diameter: 150, length: 1000 } as const;
 const elbow = { kind: 'rectElbow', width: 400, height: 200, innerRadius: 200, angle: 90, allowance: 0 } as const;
 
-describe('claddingArea (ADR 0120)', () => {
+describe('claddingArea (ADR 0124)', () => {
   it('is the outer surface of the insulation when there is no overlap', () => {
     expect(claddingArea(straight, 30, defaultConfig)).toBe(insulationArea(straight, 30, defaultConfig));
     expect(claddingArea(elbow, 50, defaultConfig)).toBe(insulationArea(elbow, 50, defaultConfig));

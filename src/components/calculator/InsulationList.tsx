@@ -4,6 +4,7 @@ import { useI18n } from "@/components/i18n";
 import { PriceInput } from "./PriceInput";
 import { cardClass, mutedClass } from "./styles";
 import { Info } from "./Info";
+import { insulationName } from "./format";
 
 interface Props {
   groups: Calculation["insulationList"];
@@ -25,7 +26,7 @@ export function InsulationList({ groups, prices, costs, onPrice, cladding }: Pro
         {/* phone: one block per material, label beside value (ADR 0058) */}
         <ul className="space-y-2 sm:hidden">
           {groups.map((g, i) => {
-            const name = dict.insulation.materials[g.code] ?? g.code;
+            const name = insulationName(g.code, dict);
             const cost = costs[i];
             return (
               <li key={g.code} className="rounded-md border border-line p-2 text-sm">
@@ -51,7 +52,7 @@ export function InsulationList({ groups, prices, costs, onPrice, cladding }: Pro
             </thead>
             <tbody>
               {groups.map((g, i) => {
-                const name = dict.insulation.materials[g.code] ?? g.code;
+                const name = insulationName(g.code, dict);
                 const cost = costs[i];
                 return (
                   <tr key={g.code} className="border-t border-line">
@@ -71,7 +72,7 @@ export function InsulationList({ groups, prices, costs, onPrice, cladding }: Pro
       )}
       <p className={`mt-2 text-xs ${mutedClass}`}>{dict.insulation.note}</p>
       {cladding.area > 0 && (
-        // cladding over the insulation of outdoor ducts, one line (ADR 0120)
+        // cladding over the insulation of outdoor ducts, one line (ADR 0124)
         <div className="mt-4 border-t border-line pt-3">
           <h3 className="mb-2 text-sm font-medium">{dict.insulation.cladding.title}</h3>
           <dl className="space-y-1 text-sm">

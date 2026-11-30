@@ -12,11 +12,15 @@ export function insulated(f: Fitting, t: number): Fitting {
   const d = 2 * t;
   switch (f.kind) {
     case 'roundStraight':
+    case 'roundDamper':
+    case 'roundCheckValve':
     case 'roundCap':
     case 'roundTap':
     case 'roundOffset':
       return { ...f, diameter: f.diameter + d };
     case 'rectStraight':
+    case 'rectDamper':
+    case 'rectCheckValve':
     case 'rectCap':
     case 'rectTap':
     case 'rectBox':
@@ -77,7 +81,7 @@ export function insulationArea(f: Fitting, t: number, config: CalcConfig): numbe
 }
 
 /**
- * Cladding of one piece in m2 (outdoor ducts, ADR 0120): a sheet over the insulation, so the same outer surface of the layer
+ * Cladding of one piece in m2 (outdoor ducts, ADR 0124): a sheet over the insulation, so the same outer surface of the layer
  * (`insulationArea`, one geometry for both) plus the configured overlap.
  */
 export function claddingArea(f: Fitting, t: number, config: CalcConfig): number {
