@@ -71,18 +71,9 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
   );
   // one line of the settings that differ from the defaults (ADR 0131); a click opens the full card
   const items = cardSummary(row).map((i) => summaryText(i, dict));
-  const variant = typeof window === "undefined" ? "a" : new URLSearchParams(window.location.search).get("summary") ?? "a";
-  const summary = items.length === 0 ? null : variant === "b" ? (
-    <button type="button" onClick={onExpand} title={dict.medium.summary.title} className="flex flex-wrap gap-1 text-left">
+  const summary = items.length === 0 ? null : (
+    <button type="button" onClick={onExpand} title={dict.medium.summary.title} aria-label={`${dict.expandCard}: ${items.join(", ")}`} className="flex flex-wrap gap-1 text-left">
       {items.map((t) => <span key={t} className="rounded-full border border-line bg-background px-2 py-0.5 text-xs leading-4 text-muted hover:border-accent hover:text-accent">{t}</span>)}
-    </button>
-  ) : variant === "c" ? (
-    <button type="button" onClick={onExpand} title={dict.medium.summary.title} className="flex min-w-0 items-center gap-1.5 text-left text-xs leading-4 text-accent hover:underline">
-      <span aria-hidden className="text-sm leading-none">⚙</span><span className="truncate">{items.join(", ")}</span>
-    </button>
-  ) : (
-    <button type="button" onClick={onExpand} title={dict.medium.summary.title} className="min-w-0 truncate text-left text-xs leading-4 text-muted hover:text-accent">
-      {items.join(" · ")}
     </button>
   );
   const warn = "block truncate text-xs text-amber-700 dark:text-amber-400";
