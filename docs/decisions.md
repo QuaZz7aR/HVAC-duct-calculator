@@ -149,6 +149,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0132](adr/0132-new-card-follows-the-view.md) | A new or imported card takes the view chosen for all cards (medium / tiles), not the full card | 2026-12-01 | Accepted |
 | [0133](adr/0133-ready-insulation-thicknesses.md) | Insulation field offers the ready thicknesses 8-50 mm in a dropdown, any other can still be typed | 2026-12-01 | Accepted |
 | [0134](adr/0134-own-hood-sketch.md) | Hoods get their own isometric sketch: hanging wide end down, open bottom, stub on top, rim h only when set | 2026-12-01 | Accepted |
+| [0135](adr/0135-select-list-follows-the-accent.md) | The open select list follows the accent: CSS customizable select on desktop Chrome / Edge, system list on touch and other browsers. |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.

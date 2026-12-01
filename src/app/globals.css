@@ -151,6 +151,51 @@ sub {
   background-image: var(--chevron-up);
 }
 
+/* The open list of a select follows the accent (ADR 0135): Chrome / Edge 135+ draw it from CSS (customizable select),
+   the browser still handles the keyboard, focus and the screen reader; other browsers and touch screens keep the system
+   list. Only with a mouse: on a phone the system picker stays. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .select-chevron,
+    .select-chevron::picker(select) {
+      appearance: base-select;
+    }
+    .select-chevron::picker-icon {
+      display: none;
+    }
+    .select-chevron::picker(select) {
+      margin-block: 4px;
+      border: 1px solid var(--line);
+      border-radius: 0.375rem;
+      background: var(--panel);
+      color: var(--foreground);
+      padding: 4px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    }
+    .select-chevron option {
+      border-radius: 0.25rem;
+      padding: 0.375rem 0.625rem;
+      font-size: 0.9375rem;
+    }
+    .select-chevron option::checkmark {
+      color: var(--accent);
+    }
+    .select-chevron option:hover,
+    .select-chevron option:focus-visible {
+      background: var(--accent-soft);
+      color: var(--foreground);
+      outline: none;
+    }
+    .select-chevron option:checked {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .select-chevron option:disabled {
+      color: var(--muted);
+    }
+  }
+}
+
 /* Tailwind v4 resets buttons to the default cursor; every interactive control shows the pointer. */
 button:not(:disabled),
 select:not(:disabled),
