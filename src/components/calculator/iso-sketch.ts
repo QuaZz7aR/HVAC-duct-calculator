@@ -1,6 +1,6 @@
 import type { FittingKind } from "@/lib/form/fields";
 import { uk as dict } from "@/lib/i18n/uk";
-import { sketchSpecs } from "./sketch-spec";
+import { sketchSpecs, type SketchShape } from "./sketch-spec";
 
 const sym = dict.symbols;
 
@@ -517,6 +517,52 @@ function rectEnd(s: Sketch, W: number, H: number) {
   s.dim(...offset([[0, W / 2, -H / 2], [0, W / 2, H / 2]], [0, 0.14, 0]), sym.height, [-10, 5], "end");
 }
 
+/**
+ * Exhaust hood (ADR 0134): hangs wide end down, z up. Body of height L from z = 0 to L; the allowance strips p below the bottom edge
+ * (open, a₁ × b₁) and on the stub (a₂ × b₂ or d₂); the rim h below the bottom strip when the card has one.
+ */
+function hood(s: Sketch, roundStub: boolean, rim: boolean) {
+  const [W, D, L] = [0.9, 0.62, 0.8];
+  const [w2, d2, r2] = [0.36, 0.26, 0.17];
+  const S = rim ? 0.14 : 0;
+  const top = L + P;
+  const z0 = -P - S;
+  if (rim) s.prism("z", z0, -P, W, D);
+  s.prism("z", -P, 0, W, D);
+  if (roundStub) {
+    const rect: V3[] = [[-W / 2, -D / 2, 0], [W / 2, -D / 2, 0], [W / 2, D / 2, 0], [-W / 2, D / 2, 0]];
+    const circle = ring([0, 0, L], [1, 0, 0], [0, 1, 0], r2);
+    s.items.push({ type: "face", points: hull([...rect, ...circle].map(p)), tone: "face" });
+    const seam = (corner: V3, a: number) => s.edge(corner, [r2 * Math.cos(a), r2 * Math.sin(a), L]);
+    seam(rect[2], Math.PI / 4);
+    seam(rect[1], -Math.PI / 4);
+    seam(rect[3], (3 * Math.PI) / 4);
+    s.edge(rect[2], rect[1]);
+    s.edge(rect[2], rect[3]);
+    s.cylinder([0, 0, L], [0, 0, top], r2);
+  } else {
+    s.prism("z", 0, L, W, D, w2, d2);
+    s.prism("z", L, top, w2, d2);
+  }
+  // the bottom is open: its far edges show dashed through the walls; a₁ and b₁ on the near bottom edges, below them
+  s.dim(...offset([[-W / 2, D / 2, z0], [W / 2, D / 2, z0]], [0, 0, -0.16]), sym.width, [10, 16]);
+  s.dim(...offset([[W / 2, -D / 2, z0], [W / 2, D / 2, z0]], [0, 0, -0.16]), sym.height, [-10, 16]);
+  if (roundStub) s.dim(...offset([[-r2 * Math.SQRT1_2, r2 * Math.SQRT1_2, top], [r2 * Math.SQRT1_2, -r2 * Math.SQRT1_2, top]], [0, 0, 0.18]), sym.smallDiameter, [0, -8]);
+  else {
+    s.dim(...offset([[-w2 / 2, -d2 / 2, top], [w2 / 2, -d2 / 2, top]], [0, -0.16, 0]), sym.smallWidth, [4, -10]);
+    s.dim(...offset([[-w2 / 2, -d2 / 2, top], [-w2 / 2, d2 / 2, top]], [-0.16, 0, 0]), sym.smallHeight, [-4, -10], "end");
+  }
+  // a chain on the left, bottom to top: h, p, L, p
+  const x = -W / 2 - 0.3;
+  const at = (z: number): V3 => [x, D / 2, z];
+  const left = (z: number): V3 => [-W / 2, D / 2, z];
+  const stub = (z: number): V3 => (roundStub ? [-r2 * Math.SQRT1_2, r2 * Math.SQRT1_2, z] : [-w2 / 2, d2 / 2, z]);
+  if (rim) s.dim([left(z0), left(-P)], at(z0), at(-P), sym.skirt, [-10, 10], "end");
+  s.dim([left(-P), left(0)], at(-P), at(0), sym.allowance, [-10, 6], "end");
+  s.dim([left(0), stub(L)], at(0), at(L), sym.length, [-10, 5], "end");
+  s.dim([stub(L), stub(top)], at(L), at(top), sym.allowance, [-10, 6], "end");
+}
+
 function branchFitting(s: Sketch, roundMain: boolean, roundSmall: boolean, cross: boolean) {
   const half = 0.8;
   const top = 0.75;
@@ -577,10 +623,23 @@ function hull(points: V2[]): V2[] {
 }
 
 /** The isometric drawing of a fitting kind, with the box its viewBox needs. */
-export function isoDrawing(kind: FittingKind): IsoDrawing {
+export interface IsoOptions {
+  /** A hood's rim below the bottom edge is drawn only when the card has one. */
+  rim?: boolean;
+}
+
+export function isoDrawing(kind: FittingKind, options: IsoOptions = {}): IsoDrawing {
   const { shape, roundMain, roundSmall = false } = sketchSpecs[kind];
   const s = new Sketch();
+  draw(s, shape, roundMain, roundSmall, options);
+  return frame(s);
+}
+
+function draw(s: Sketch, shape: SketchShape, roundMain: boolean, roundSmall: boolean, options: IsoOptions) {
   switch (shape) {
+    case "hood":
+      hood(s, roundSmall, options.rim ?? false);
+      break;
     case "straight":
     case "cap":
       straight(s, roundMain, shape === "cap");
@@ -609,6 +668,9 @@ export function isoDrawing(kind: FittingKind): IsoDrawing {
       branchFitting(s, roundMain, roundSmall, shape === "cross");
       break;
   }
+}
+
+function frame(s: Sketch): IsoDrawing {
   const pts: V2[] = s.items.flatMap((i) => {
     if (i.type === "face" || i.type === "axis" || i.type === "outline") return i.points;
     if (i.type === "edge") return [i.a, i.b];

@@ -24,6 +24,8 @@ export function KindGlyph({ kind, className }: { kind: FittingKind; className?: 
     box: <><path d="M6 7h28v14H6z" /><path d="M20 7v14" strokeDasharray="2 2" /></>,
     // duct whose outlet axis is shifted
     offset: <><path d="M4 16h8l12-10h10v10H26L14 26H4z" />{roundMain ? <ellipse cx={4} cy={21} rx={2} ry={5} /> : null}</>,
+    // hood hanging wide end down, the stub on top
+    hood: <path d="M4 22h32L26 11V4H14v7z" />,
   };
   return (
     <svg viewBox="0 0 40 28" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true" className={className}>
