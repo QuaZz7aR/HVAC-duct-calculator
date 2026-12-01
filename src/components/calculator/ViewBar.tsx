@@ -29,7 +29,7 @@ export function ViewBar({ view, twoColumns = false, onColumns, children }: { vie
   const bigDivider = <span aria-hidden="true" className="-my-2 w-px self-stretch bg-line" />;
   // one thin bar: labelled icon groups split by dividers, then numbering and clear-all a little apart (ADR 0128)
   return (
-    <div className="sticky top-0 z-20 -mt-2 hidden bg-background pt-3 pb-1 lg:block">
+    <div className="sticky top-0 z-20 -mt-3 hidden bg-background pt-4 pb-1 lg:block">
       <div role="group" aria-label={dict.palette.viewTitle} className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-bar px-3 py-2 shadow-md shadow-black/20">
         {labelled(dict.view.mode, modeSeg)}
         {onColumns && (

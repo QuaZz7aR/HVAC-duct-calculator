@@ -23,7 +23,7 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 - **Import from Excel or PDF.** Load a ready-made spec (.xlsx, .csv or a PDF with text, not a scan): the site finds the columns (type code or name, sizes, length, quantity, system and number), recognises the fitting kinds from the engineer's codes and from names such as «КО 90 Д150», shows every row and lets you pick a kind for the ones it does not know. The file is read in the browser and never uploaded.
 - **Numbering by systems.** One button gives the positions «system-number» (ПВ1-1, ПВ1-2): to the empty ones only or to all again, with a preview first.
 - **Light or dark theme, blue or brick-red accent.** Remembered in the browser.
-- **Help with video.** «Як користуватися» beside the title (a round «?» on a phone) walks through six steps, seven on a phone, each with a short clip of the real interface.
+- **Help with video.** «Як користуватися» beside the title (a round «?» on a phone) walks through eight steps, nine on a phone, each with a short clip of the real interface.
 - **Export.** Download the results as an Excel file (specification with totals, metal list by thickness, insulation list) or print them / save as PDF.
 - **Saved in your browser.** The list, its order and positions, the settings and the prices are kept in this browser between visits (nothing is sent anywhere); «Delete all» starts over.
 - **Suggestions.** «Suggest an idea» at the bottom of the page sends a short note to the author by e-mail (only what you type there is sent).
@@ -38,7 +38,7 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 |---|---|
 | ![All 19 fitting kinds folded into compact tiles](docs/images/desktop-folded.png) | ![Results per item, totals, the metal list with sheet counts and the insulation list with costs](docs/images/totals.png) |
 
-On a phone the side panel becomes a column of round buttons at the screen edge, with a quick menu of common kinds and a searchable list of all of them.
+On a phone the side panel becomes a column of round buttons at the screen edge, with a quick menu of common kinds and a searchable list of all of them; one more round button above "+" fans out the card views (full, medium, tiles) and the sketches toggle.
 
 <img src="docs/images/phone.png" alt="Calculator on a phone: fitting card with its sketch and the round action buttons" width="320">
 
