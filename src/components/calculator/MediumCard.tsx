@@ -8,6 +8,8 @@ import { FittingSketch } from "./FittingSketch";
 import { CloneIcon, TrashIcon } from "./ViewIcons";
 import { buttonClass, cardClass, dangerButtonClass } from "./styles";
 import { subs } from "./subscripts";
+import { cardSummary } from "@/lib/form/summary";
+import { summaryText } from "./summaryText";
 
 /** The size fields a medium tile shows, by the letter of the sketch; the rest (allowance, max piece, ends...) stay in the full card. */
 const symbolOf: Partial<Record<FieldKey, keyof Dictionary["symbols"]>> = {
@@ -47,7 +49,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
   const { dict } = useI18n();
   const btn = "!h-8 !w-9 !p-0 inline-flex items-center justify-center";
   const input = (key: string, label: string, title: string, value: string, onChange: (v: string) => void, placeholder?: string) => (
-    <label key={key} className="flex w-[4.5rem] flex-col sm:w-auto sm:min-w-0 sm:max-w-[4.5rem] sm:flex-1" title={title}>
+    <label key={key} className="flex w-[4.5rem] flex-col sm:w-auto sm:min-w-[3.5rem] sm:max-w-[4.5rem] sm:flex-1" title={title}>
       <span className="mb-1 text-xs leading-4 text-muted">{subs(label)}</span>
       <input className="h-8 w-full rounded-md border border-line bg-background px-2 font-mono text-sm" inputMode="decimal" aria-label={title} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
@@ -67,12 +69,19 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
       <button type="button" className={`${dangerButtonClass} ${btn}`} onClick={onRemove} aria-label={dict.removeItem} title={dict.removeItem}><TrashIcon /></button>
     </div>
   );
+  // one line of the settings that differ from the defaults (ADR 0131); a click opens the full card
+  const items = cardSummary(row).map((i) => summaryText(i, dict));
+  const summary = items.length === 0 ? null : (
+    <button type="button" onClick={onExpand} title={dict.medium.summary.title} aria-label={`${dict.expandCard}: ${items.join(", ")}`} className="flex flex-wrap gap-1 text-left">
+      {items.map((t) => <span key={t} className="rounded-full border border-line bg-background px-2 py-0.5 text-xs leading-4 text-muted hover:border-accent hover:text-accent">{t}</span>)}
+    </button>
+  );
   const warn = "block truncate text-xs text-amber-700 dark:text-amber-400";
   return (
     <div id={`fitting-${row.id}`} {...dropTarget} className={`${cardClass} col-span-full flex gap-3 !p-3 scroll-mt-16 lg:scroll-mt-24 ${justAdded ? "flash-card" : ""} ${dragging ? "!border-2 !border-dashed !border-accent bg-accent-soft opacity-60 pointer-events-none" : ""}`}>
       <div className="hidden items-center gap-1 sm:flex">{handle}{thumb("h-20 w-28")}</div>
       {/* from sm: the name on top and the inputs at the bottom span exactly the sketch's height */}
-      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:h-20 sm:justify-between sm:gap-0 sm:self-center">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:min-h-20 sm:justify-between sm:gap-1 sm:self-center">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-2 sm:hidden">{handle}{thumb("h-16 w-24")}</span>
           <span className="min-w-0 flex-1 cursor-pointer text-sm font-medium leading-tight hover:text-accent" onClick={onExpand} title={dict.expandCard}>
@@ -83,12 +92,13 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
             {row.sizeConflicts && row.sizeConflicts.length > 0 && <span className={warn}>⚠ {dict.import.conflictShort(row.sizeConflicts.length)}</span>}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+        <div className="flex flex-wrap gap-2">
           {mediumFields(row.kind).map((f) =>
             input(f.key, dict.symbols[symbolOf[f.key]!] + (f.key === "angle" ? "°" : ""), dict.fields[f.key], row.values[f.key] ?? "", (v) => onValueChange(f.key, v), f.optional ? String(defaultConfig.reducerLengthMm) : undefined),
           )}
           {input("quantity", dict.medium.quantity, dict.quantity, row.quantity, onQuantity)}
         </div>
+        {summary}
         <div className="flex justify-end sm:hidden">{buttons}</div>
       </div>
       <div className="hidden self-center sm:block">{buttons}</div>

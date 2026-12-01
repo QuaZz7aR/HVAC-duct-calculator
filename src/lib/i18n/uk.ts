@@ -136,7 +136,23 @@ export const uk = {
   },
   view: { mode: 'Вигляд', columns: 'Колонки', sketches: 'Схеми' },
   // medium view of a card (ADR 0128)
-  medium: { card: 'Середній вигляд', all: 'Усі середнім виглядом', allFull: 'Повний вигляд усіх', fold: 'Згорнути в плитку', quantity: 'n, шт' },
+  medium: {
+    card: 'Середній вигляд', all: 'Усі середнім виглядом', allFull: 'Повний вигляд усіх', fold: 'Згорнути в плитку', quantity: 'n, шт',
+    // summary line: only what differs from the defaults (ADR 0131)
+    summary: {
+      title: 'Відмінні від типових налаштування. Натисніть, щоб відкрити картку',
+      insulation: (mm: string) => `утепл. ${mm}`,
+      cladding: 'обшивка',
+      steel: { stainless: 'нерж.', black: 'чорна', painted: 'полім.' },
+      allowanceCount: { 1: '1 припуск', 0: 'без припуску' },
+      allowance: (mm: string) => `припуск ${mm}`,
+      maxPiece: (mm: string) => (mm === '0' ? 'без поділу на ланки' : `ланка ${mm}`),
+      ends: (n: string) => `торців ${n}`,
+      openFaces: (n: string) => (n === '1' ? 'відкрита грань' : `відкр. граней ${n}`),
+      skirt: (mm: string) => `борт ${mm}`,
+      saddle: (mm?: string) => (mm ? `сідло Ø${mm}` : 'сідло'),
+    },
+  },
   collapseCard: 'Згорнути',
   cardHasWarnings: 'У деталі є попередження',
   cardHasErrors: 'У деталі є помилки',

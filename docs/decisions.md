@@ -145,6 +145,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0128](adr/0128-medium-card-view.md) | Medium card view: larger sketch, main size inputs and quantity editable in place, buttons in two rows; the view changes for all cards at once from an icon block «Вигляд / Колонки / Схеми» in the view bar (no per-card or section fold); one or two per row | 2026-11-30 | Accepted |
 | [0129](adr/0129-phone-view-menu-fan.md) | Phone: the view buttons (full / medium / tiles, sketches) sit under one round «Вигляд» button above "+" and open as a quarter-arc fan; `?viewfan=column|row` for the other mock-ups | 2026-11-30 | Accepted |
 | [0130](adr/0130-help-guide-covers-every-feature.md) | Help guide: eight steps (new «вигляд і порядок» and «утеплення, сталь, обладнання»), every feature named, all clips re-recorded; the recorder seeds rows off camera | 2026-11-30 | Accepted |
+| [0131](adr/0131-medium-view-summary-line.md) | Medium view: a line of chips with the settings that differ from the defaults (click opens the card); inputs at least 56 px, wrapping | 2026-12-01 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.

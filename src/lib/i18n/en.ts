@@ -115,7 +115,22 @@ export const en: Dictionary = {
   },
   view: { mode: 'View', columns: 'Columns', sketches: 'Sketches' },
   // medium view of a card (ADR 0128)
-  medium: { card: 'Medium view', all: 'All in medium view', allFull: 'All in full view', fold: 'Fold to a tile', quantity: 'n, pcs' },
+  medium: {
+    card: 'Medium view', all: 'All in medium view', allFull: 'All in full view', fold: 'Fold to a tile', quantity: 'n, pcs',
+    summary: {
+      title: 'Settings that differ from the defaults. Click to open the card',
+      insulation: (mm: string) => `insul. ${mm}`,
+      cladding: 'cladding',
+      steel: { stainless: 'stainless', black: 'black', painted: 'painted' },
+      allowanceCount: { 1: '1 allowance', 0: 'no allowance' },
+      allowance: (mm: string) => `allowance ${mm}`,
+      maxPiece: (mm: string) => (mm === '0' ? 'no piece split' : `piece ${mm}`),
+      ends: (n: string) => `ends ${n}`,
+      openFaces: (n: string) => (n === '1' ? 'open face' : `open faces ${n}`),
+      skirt: (mm: string) => `rim ${mm}`,
+      saddle: (mm?: string) => (mm ? `saddle Ø${mm}` : 'saddle'),
+    },
+  },
   collapseCard: 'Fold',
   cardHasWarnings: 'This fitting has warnings',
   cardHasErrors: 'This fitting has errors',
