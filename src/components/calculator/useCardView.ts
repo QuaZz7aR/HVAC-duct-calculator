@@ -30,6 +30,9 @@ export interface CardView {
   viewMode?: CardMode;
 }
 
+/** A card's view: the one set for it, else the view last chosen for all cards, so a new card follows it (ADR 0132). */
+export const cardModeOf = (modes: Record<number, CardMode>, viewMode: CardMode, id: number): CardMode => modes[id] ?? viewMode;
+
 /** View state only: per card, whether its sketches are open and how it shows; new rows follow the defaults. */
 export function useCardView(rows: FormRow[]): CardView {
   const [sketches, setSketches] = useState<Record<number, boolean>>({});
@@ -38,7 +41,7 @@ export function useCardView(rows: FormRow[]): CardView {
   const [from, setFrom] = useState<Record<number, CardMode>>({});
   const [sketchDefault, setSketchDefault] = useState(sketchesOpenByDefault);
   const sketchOpen = (id: number) => sketches[id] ?? sketchDefault;
-  const mode = (id: number): CardMode => modes[id] ?? "full";
+  const mode = (id: number): CardMode => cardModeOf(modes, viewMode, id);
   const isFolded = (id: number) => mode(id) !== "full";
   const setModeMany = (ids: number[], m: CardMode) => setModes((s) => ({ ...s, ...Object.fromEntries(ids.map((id) => [id, m])) }));
 
