@@ -1,3 +1,4 @@
+import { insulationThicknesses } from "@/lib/form/calculate";
 import type { EquipmentOutcome, EquipmentOpeningText, EquipmentRow } from "@/lib/form/equipment";
 import { newOpening } from "@/lib/form/equipment";
 import type { FormIssue } from "@/lib/form/messages";
@@ -64,7 +65,7 @@ export function EquipmentList({ rows, outcome, onAdd, onPatch, onRemove }: Props
                 <TextField label={e.width} value={row.width} onChange={(v) => onPatch(row.id, { width: v })} />
                 <TextField label={e.height} value={row.height} onChange={(v) => onPatch(row.id, { height: v })} />
                 <TextField label={dict.quantity} value={row.quantity} inputMode="numeric" onChange={(v) => onPatch(row.id, { quantity: v })} />
-                <div className="col-span-2 sm:col-span-1"><TextField label={dict.insulation.field} value={row.insulation} placeholder={dict.insulation.none} onChange={(v) => onPatch(row.id, { insulation: v })} /></div>
+                <div className="col-span-2 sm:col-span-1"><TextField label={dict.insulation.field} value={row.insulation} options={insulationThicknesses} placeholder={dict.insulation.none} onChange={(v) => onPatch(row.id, { insulation: v })} /></div>
               </div>
               <fieldset className="mt-3">
                 <legend className={labelClass}>{e.openings}<Info text={e.openingsInfo} /></legend>
