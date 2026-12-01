@@ -1,6 +1,8 @@
 import type { FittingKind } from "@/lib/form/fields";
 import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
+import type { FormRow } from "@/lib/form/fields";
+import { parseNumber } from "@/lib/form/calculate";
 import { isoDrawing, type IsoTone } from "./iso-sketch";
 import { sketchSpecs } from "./sketch-spec";
 
@@ -196,8 +198,8 @@ function lineBox(items: ReturnType<typeof isoDrawing>["items"]): [number, number
 }
 
 /** Isometric view: faces turned to the viewer, hidden edges dashed, dimension lines with extension lines and arrows, the letter beside them. */
-function Iso({ kind, label, thumb = false }: { kind: FittingKind; label: string; thumb?: boolean }) {
-  const { items, box: full } = isoDrawing(kind);
+function Iso({ kind, label, thumb = false, rim = false }: { kind: FittingKind; label: string; thumb?: boolean; rim?: boolean }) {
+  const { items, box: full } = isoDrawing(kind, { rim });
   const box = thumb ? lineBox(items) : full;
   const pts = (q: [number, number][]) => q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
@@ -244,14 +246,20 @@ function Iso({ kind, label, thumb = false }: { kind: FittingKind; label: string;
 }
 
 /** Schematic of a fitting (`thumb`: the isometric view as a small preview without letters, fills its box): isometric, side view or cross-section ("в профіль"). Not to scale; labels sit beside the drawing, never on it. */
-export function FittingSketch({ kind, view = "side", thumb = false }: { kind: FittingKind; view?: SketchView; thumb?: boolean }) {
+/** `rim`: a hood's rim is drawn (the card has one, ADR 0134). */
+export function FittingSketch({ kind, view = "side", thumb = false, rim = false }: { kind: FittingKind; view?: SketchView; thumb?: boolean; rim?: boolean }) {
   const { dict } = useI18n();
   const viewTitle = { side: dict.sketch.sideTitle, profile: dict.sketch.profileTitle, iso: dict.sketch.isoTitle };
   const label = `${kindTitle(kind, dict)}: ${viewTitle[view]}`;
-  if (view === "iso") return <Iso kind={kind} label={label} thumb={thumb} />;
+  if (view === "iso") return <Iso kind={kind} label={label} thumb={thumb} rim={rim} />;
   return (
     <svg viewBox="0 0 300 184" role="img" aria-label={label} className="mx-auto h-auto w-full max-w-sm">
       {view === "side" ? <Side kind={kind} /> : <Profile kind={kind} />}
     </svg>
   );
+}
+
+/** A hood row has a rim when its «Борт знизу» is a positive number. */
+export function hasRim(row: FormRow): boolean {
+  return (parseNumber(row.values.skirt) ?? 0) > 0;
 }

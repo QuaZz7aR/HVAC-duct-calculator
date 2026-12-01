@@ -1,7 +1,7 @@
 import type { FittingKind } from "@/lib/form/fields";
 import { uk, type Dictionary } from "@/lib/i18n/uk";
 
-export type SketchShape = "straight" | "cap" | "tap" | "elbow" | "reducer" | "tee" | "cross" | "box" | "offset" | "valve";
+export type SketchShape = "straight" | "cap" | "tap" | "elbow" | "reducer" | "tee" | "cross" | "box" | "offset" | "valve" | "hood";
 
 export interface SketchSpec {
   shape: SketchShape;
@@ -41,9 +41,9 @@ export const sketchSpecs: Record<FittingKind, SketchSpec> = {
   rectBox: { shape: "box", roundMain: false },
   roundOffset: { shape: "offset", roundMain: true },
   rectOffset: { shape: "offset", roundMain: false },
-  // BETA (ADR 0125): a hood is drawn as the reducer it is geometrically
-  rectHood: { shape: "reducer", roundMain: false, roundSmall: false },
-  rectHoodRoundStub: { shape: "reducer", roundMain: false, roundSmall: true },
+  // BETA (ADR 0125), own sketch ADR 0134: hangs wide end down, open bottom
+  rectHood: { shape: "hood", roundMain: false, roundSmall: false },
+  rectHoodRoundStub: { shape: "hood", roundMain: false, roundSmall: true },
 };
 
 /** The letters a sketch uses, each with what it stands for, in the wording of the input fields. */
@@ -69,6 +69,8 @@ export function sketchLegend(kind: FittingKind, dict: Dictionary = uk): string[]
     case "tee":
     case "cross":
       return [main, small];
+    case "hood":
+      return [main, roundSmall ? l.smallEndDiameter : l.smallEndRect, l.length];
   }
 }
 
@@ -83,7 +85,7 @@ export function profileLegend(kind: FittingKind, dict: Dictionary = uk): string[
 }
 
 /** Legend of the isometric sketch: rect sizes are drawn on their own edges, so a₁ and b₁ (a₂ and b₂) are named separately. */
-export function isoLegend(kind: FittingKind, dict: Dictionary = uk): string[] {
+export function isoLegend(kind: FittingKind, dict: Dictionary = uk, rim = false): string[] {
   const { shape, roundMain, roundSmall } = sketchSpecs[kind];
   const l = dict.sketch.legend;
   const main = roundMain ? l.diameter : l.rectSides;
@@ -105,5 +107,7 @@ export function isoLegend(kind: FittingKind, dict: Dictionary = uk): string[] {
     case "tee":
     case "cross":
       return [main, roundSmall ? l.branchDiameter : l.branchSides, l.allowance];
+    case "hood":
+      return [l.hoodBottom, roundSmall ? l.hoodStubDiameter : l.hoodStubSides, l.hoodHeight, l.allowance, ...(rim ? [l.skirt] : [])];
   }
 }

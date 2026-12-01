@@ -8,7 +8,7 @@ import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldK
 import type { RowOutcome } from "@/lib/form/calculate";
 import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
-import { FittingSketch } from "./FittingSketch";
+import { FittingSketch, hasRim } from "./FittingSketch";
 import { isoLegend } from "./sketch-spec";
 import { ErrorList, WarningList } from "./ErrorList";
 import { KindMenu } from "./KindMenu";
@@ -139,10 +139,10 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
         <figure className="mt-4 flex flex-col rounded-md border border-line bg-background p-4">
           <button type="button" className="flex flex-col text-left" onClick={onToggleSketch} aria-expanded={true} title={dict.sketch.hide}>
             <strong className="text-[13px] font-semibold uppercase tracking-wide text-muted">{dict.sketch.isoTitle}</strong>
-            <FittingSketch kind={row.kind} view="iso" />
+            <FittingSketch kind={row.kind} view="iso" rim={hasRim(row)} />
           </button>
           <figcaption className="pt-2 text-sm leading-snug text-muted">
-            {subs(isoLegend(row.kind, dict).join("; "))}. {dict.sketch.note}
+            {subs(isoLegend(row.kind, dict, hasRim(row)).join("; "))}. {dict.sketch.note}
           </figcaption>
         </figure>
   );
@@ -158,7 +158,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
           aria-label={showSketch ? dict.sketch.hide : dict.sketch.show}
           title={showSketch ? dict.sketch.hide : dict.sketch.show}
         >
-          <FittingSketch kind={row.kind} view="iso" thumb />
+          <FittingSketch kind={row.kind} view="iso" thumb rim={hasRim(row)} />
         </button>
         <h3 className="min-w-0 flex-1 self-center text-base font-medium leading-snug">
           <span className="text-muted">{position}.</span> {kindTitle(row.kind, dict)}

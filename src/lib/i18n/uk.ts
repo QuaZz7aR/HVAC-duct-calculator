@@ -23,6 +23,7 @@ const sym = {
   angle: 'α',
   allowance: 'p',
   offset: 'H',
+  skirt: 'h',
   quantity: 'n',
 };
 
@@ -203,6 +204,11 @@ export const uk = {
       offset: `${sym.offset} — зміщення осі`,
       allowance: `${sym.allowance} — припуск на кожному кінці`,
       boxPlates: 'торці й перемички — пластини a₁ × b₁',
+      hoodBottom: `${sym.width} × ${sym.height} — низ зонта, відкритий`,
+      hoodStubSides: `${sym.smallWidth} × ${sym.smallHeight} — патрубок угорі`,
+      hoodStubDiameter: `${sym.smallDiameter} — патрубок угорі`,
+      hoodHeight: `${sym.length} — висота зонта`,
+      skirt: `${sym.skirt} — борт знизу`,
     },
   },
   autoValue: 'авто',
