@@ -1,3 +1,4 @@
+import { insulationThicknesses } from "@/lib/form/calculate";
 import { steelTypes, toSteel } from "@/lib/form/steel";
 import { defaultConfig } from "@/lib/calc/config";
 import { ChevronIcon, CloneIcon, TrashIcon } from "./ViewIcons";
@@ -244,7 +245,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
         <TextField label={dict.quantity} info={dict.help.fields.quantity} inputMode="numeric" value={row.quantity} onChange={(quantity) => onPatch({ quantity })} />
         {!noInsulation.has(row.kind) && (
         <div className={hasIssue("insulation") ? "contents" : "adv-only contents"}>
-          <TextField label={dict.insulation.field} info={dict.help.fields.insulation} value={insulationText(row.insulation)} placeholder={dict.insulation.none} onChange={(insulation) => onPatch({ insulation })} />
+          <TextField label={dict.insulation.field} info={dict.help.fields.insulation} value={insulationText(row.insulation)} options={insulationThicknesses} placeholder={dict.insulation.none} onChange={(insulation) => onPatch({ insulation })} />
         </div>
         )}
         <label className="adv-only flex flex-col justify-end">

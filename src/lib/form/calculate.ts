@@ -232,6 +232,9 @@ export function calculate(
 export const maxInsulationMm = 200;
 
 /** Code of a typed external insulation thickness (ADR 0121): one list line per thickness. */
+/** Ready insulation thicknesses offered in the dropdown (the engineer's materials, ADR 0133); any other thickness can be typed. */
+export const insulationThicknesses: readonly string[] = [...new Set(defaultConfig.insulation.materials.map((m) => m.thicknessMm))].sort((a, b) => a - b).map(String);
+
 export const externalCode = (thicknessMm: number) => `ext${thicknessMm}`;
 
 /**
