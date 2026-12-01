@@ -99,7 +99,7 @@ export const en: Dictionary = {
     valve: 'Valves',
     tee: 'Tees',
     cross: 'Crosses',
-    beta: 'Adapters, offsets (beta)',
+    beta: 'Adapters, offsets, hoods (beta)',
   },
   removeItem: 'Delete',
   cloneItem: 'Clone',
