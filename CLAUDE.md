@@ -54,12 +54,12 @@ Stage 0 (fittings geometry, pressure drop) and stage 1 core (thickness table, el
 - `npm test` - vitest run (`vitest.config.mts` only adds the `@/` alias for component tests). Must be green before any commit.
 - `npm run typecheck` - `next typegen && tsc --noEmit`
 - `npm run lint`
-- CI (`.github/workflows/ci.yml`, job `check`) runs `npm ci`, typecheck, lint, test on Node from `.nvmrc` (24).
+- CI (`.github/workflows/ci.yml`, job `check`) runs `npm ci`, typecheck, lint, test on Node from `.nvmrc` (24); on a PR also «Protected files» (`scripts/check-protected-files.mjs`, ADR 0136): a commit that changes a fixture or an existing test fails unless the owner `QuaZz7aR` made it without an agent trailer.
 
 ## The one rule that matters
 `src/lib/calc/__fixtures__/` is the source of truth. **Never change an expected value to make a test pass.**
 If you believe a fixture is wrong, stop and show the arithmetic that proves it; I decide, not you.
-Never change existing tests or their tolerances (`toBeCloseTo` precision). Never write to `__fixtures__/` or these tests via shell either.
+Never change existing tests or their tolerances (`toBeCloseTo` precision). Never write to `__fixtures__/` or these tests via shell either. CI enforces it (ADR 0136): a change to an existing test the owner wants also goes as a `.patch` he applies.
 Fixtures with `basis: 'excel'` follow the spreadsheet author's convention and are not independently verified.
 
 ## Units
