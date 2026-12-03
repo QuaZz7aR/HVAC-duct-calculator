@@ -3,7 +3,7 @@ import { defaultAllowanceCount, newRow } from '../fields';
 import { cardSummary } from '../summary';
 import { calculate } from '../calculate';
 
-// ADR 0137: a hood's connection is at the stub only, so one allowance is its default
+// ADR 0138: a hood's connection is at the stub only, so one allowance is its default
 describe('hood allowance default', () => {
   it('is 1 for hoods and 2 elsewhere', () => {
     expect(defaultAllowanceCount('rectHood')).toBe('1');

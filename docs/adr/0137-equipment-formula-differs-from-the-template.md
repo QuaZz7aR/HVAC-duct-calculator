@@ -1,4 +1,4 @@
-# 0136. Equipment insulation differs from the engineer's template row 26
+# 0137. Equipment insulation differs from the engineer's template row 26
 
 - Status: Accepted (`TODO(confirm)` with the engineer)
 - Date: 2026-12-03

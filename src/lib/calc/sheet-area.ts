@@ -27,14 +27,14 @@ export function developedLength(f: Fitting): number {
       // Area-equivalent length (transition area / mean perimeter), like rectReducer; allowance strips at the counted ends.
       return rectToRoundArea(f) / rectToRoundMeanPerimeter(f) + allowanceLength(f);
     case 'rectHoodRoundStub':
-      // BETA, ADR 0125 / 0137: the rect-to-round transition; area-equivalent length of the whole sheet (strips and rim in sheetArea)
+      // BETA, ADR 0125 / 0138: the rect-to-round transition; area-equivalent length of the whole sheet (strips and rim in sheetArea)
       return sheetArea(f) / rectToRoundMeanPerimeter(f);
     case 'rectReducer':
       // Area-equivalent length (total face area / mean perimeter), NOT a physical edge length: there is no single slant.
       // Top/bottom trapezoids slope by (H - h) / 2, side trapezoids by (W - w) / 2; allowance strips at the counted ends.
       return rectFrustumArea(f) / rectFrustumPerimeter(f) + allowanceLength(f);
     case 'rectHood':
-      // BETA, ADR 0125 / 0137: the pyramid frustum on its open bottom; area-equivalent length of the whole sheet (strips and rim in sheetArea)
+      // BETA, ADR 0125 / 0138: the pyramid frustum on its open bottom; area-equivalent length of the whole sheet (strips and rim in sheetArea)
       return sheetArea(f) / rectFrustumPerimeter(f);
     case 'roundReducer': {
       // cone generatrix (slant height) plus the connection allowance at each counted end
@@ -109,7 +109,7 @@ export function sheetArea(f: Fitting): number {
       return rectFrustumPerimeter(f) * developedLength(f);
     case 'rectHood':
       // BETA, ADR 0125: four trapezoid faces + allowance strips, plus the vertical rim: bottom perimeter x skirt (the bottom stays open)
-      // allowance strips: the stub always first, the open bottom only with 2 (ADR 0137)
+      // allowance strips: the stub always first, the open bottom only with 2 (ADR 0138)
       return rectFrustumArea(f) + hoodStrips(f, 2 * (mmToM(f.smallWidth) + mmToM(f.smallHeight))) + hoodRim(f);
     case 'rectHoodRoundStub':
       // BETA, ADR 0125: rect-to-round transition + allowance strips, plus the vertical rim (the bottom stays open)
@@ -234,7 +234,7 @@ function hoodRim(f: { width: number; height: number; skirt: number }): number {
 }
 
 /**
- * Allowance strips of a hood (ADR 0137): the stub end carries the connection, the open bottom has none, so the default
+ * Allowance strips of a hood (ADR 0138): the stub end carries the connection, the open bottom has none, so the default
  * is 1 strip (the stub perimeter); 2 adds the bottom perimeter, 0 none.
  */
 function hoodStrips(f: { width: number; height: number; allowance: number; allowanceCount?: AllowanceCount }, stubPerimeter: number): number {

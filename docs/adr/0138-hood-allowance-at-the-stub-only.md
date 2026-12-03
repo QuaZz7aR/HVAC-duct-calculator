@@ -1,4 +1,4 @@
-# 0137. A hood takes one allowance by default, at the stub
+# 0138. A hood takes one allowance by default, at the stub
 
 - Status: Accepted (beta)
 - Date: 2026-12-03
