@@ -151,7 +151,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0134](adr/0134-own-hood-sketch.md) | Hoods get their own isometric sketch: hanging wide end down, open bottom, stub on top, rim h only when set | 2026-12-01 | Accepted |
 | [0135](adr/0135-select-list-follows-the-accent.md) | The open select list follows the accent: CSS customizable select on desktop Chrome / Edge, system list on touch and other browsers. |
 | [0136](adr/0136-protected-fixtures-check-in-ci.md) | CI step «Protected files» in `check`: fixtures and existing tests change only through the owner's own commits (no agent trailer). |
-| [0137](adr/0137-equipment-formula-differs-from-the-template.md) | Equipment insulation keeps all sizes + 2t minus openings; the engineer's template row 26 (no 2t on the length, no opening subtraction) gives about 10 % less | 2026-12-03 | Accepted (`TODO(confirm)`) |
+| [0137](adr/0137-equipment-formula-differs-from-the-template.md) | Equipment insulation keeps all sizes + 2t minus openings; the engineer's template row 26 (no 2t on the length, no opening subtraction) gives about 10 % less; the owner keeps ours | 2026-12-03 | Accepted |
 | [0138](adr/0138-hood-allowance-at-the-stub-only.md) | A hood takes 1 allowance by default, at the stub; 2 adds the bottom; 1 is the stub perimeter, not the mean | 2026-12-03 | Accepted (beta) |
 
 ## Known deviations from the Excel
@@ -165,7 +165,7 @@ Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-
 Find them all with `grep -rn "TODO(confirm)" src`.
 | Where | What is unconfirmed |
 |---|---|
-| `calc/equipment.ts` `equipmentInsulationArea`, `form/equipment.ts` `newEquipment` | Equipment openings subtracted at their own size (not d + 2t); length + 2t, unlike the template row 26 (ADR 0137); prefills 1500 x 800 x 600, two openings 400 x 300 (ADR 0126) |
+| `form/equipment.ts` `newEquipment` | Equipment prefills 1500 x 800 x 600, two openings 400 x 300 (ADR 0126); the formula itself is settled (ADR 0137) |
 | `calc/config.ts` thickness | Default is the ДБН table (`dbnThickness`, engineer: "do it by ДБН", 2026-10-19). Open: sizes between the listed ones take the next larger listed size (our rule); fire-resistant ducts (>= 0.8 mm) are not modelled. `engineerThickness` (0.55 / 0.7 at 400 mm, confirmed 2026-10-16) is the selectable option; it keys rect by the equivalent diameter, as his template and orders (2026-11-16, [0041](adr/0041-engineer-table-by-equivalent-diameter-and-allowance-count.md)). His Пвр seems keyed by the width only: not followed, asked the owner. |
 | `calc/config.ts` order | Margin 20 % is "probably the margin for ordering metal" (engineer, unsure); the offered sheet sizes and the default 1250 x 2500 are not from a supplier. |
 | `calc/config.ts` wasteFactor | Factors 1.15 / 1.2 / 1.1 and their thresholds came from websites. Decided: elbows only, no normative source (Ш4); what they cover stays unconfirmed. Other kinds: `default` = the user's seam allowance (0 by default). Rect is keyed by equivalent diameter, thickness by larger side. |

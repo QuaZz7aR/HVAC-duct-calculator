@@ -22,7 +22,7 @@ export function openingArea(o: EquipmentOpening): number {
 /**
  * Insulation area of one piece of equipment in m2 for a layer `t` mm thick: the outer surface of the layer around the casing
  * (each of the three sizes + 2t, as on the ducts, ADR 0037) minus the duct openings.
- * TODO(confirm): the openings are taken at their own size; the duct's own insulation, which butts against the casing, is not subtracted.
+ * The openings are taken at their own size; the duct's own insulation, which butts against the casing, is not subtracted (ADR 0137).
  */
 export function equipmentInsulationArea(e: Equipment, t: number): number {
   if (!Number.isFinite(t) || t <= 0) {
