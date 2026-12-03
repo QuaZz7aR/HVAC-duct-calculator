@@ -21,6 +21,8 @@ export interface NameParse {
   partitions?: number;
   /** A box under a slot diffuser («под щелевой диффузор»): one face is open (ADR 0116). */
   openFace?: boolean;
+  /** Taps written in the name of an adapter or box («2 врезки Д150», «1 врезка - 400х150h»), ADR 0139; their sizes are not in `sizes`. */
+  taps?: { size: NameSize; count: number }[];
 }
 
 type Family = 'straight' | 'elbow' | 'reducer' | 'cap' | 'tap' | 'tee' | 'cross' | 'offset' | 'box' | 'damper' | 'checkValve';
@@ -95,9 +97,20 @@ const sizeRe = new RegExp(String.raw`(?:(?<!\p{L})[ДдDdØø⌀Ф]\s*${num})|(?
 const toNum = (s: string) => Number(s.replace(',', '.'));
 
 /** Sizes, angle and length written in a name such as «КО 90 Д150», «ППК Д200/400х200», «550х350/500х300 l150мм». */
-export function parseName(name: string): NameParse {
+export function parseName(name: string, withTaps = true): NameParse {
   const sizes: NameSize[] = [];
   let rest = name;
+  // the taps of an adapter or box (ADR 0139): «[N] врезк… [-] Д150 | 400х150h»; a name that starts with the tap word is a standalone tap
+  // and keeps its size («Врезка Д150 в короб»); the count is a number of its own, never the end of a size («660х153 врезка»)
+  let taps: NameParse['taps'];
+  if (withTaps && /короб|адапт|adapt|box/iu.test(name) && !/^\s*(?:врез|вріз|tap)/iu.test(name)) {
+    const tapRe = new RegExp(String.raw`(?:(?<=^|[\s,;(+])(?<![xXхХ×*]\s*)(\d+)\s*)?(?:врез|вріз|tap)\p{L}*\s*[-–—:]?\s*(?:[ДдDdØø⌀Ф]\s*${num}|${num}\s*[xXхХ×*]\s*${num}\s*[hHнН]?)`, 'giu');
+    for (const m of name.matchAll(tapRe)) {
+      const size: NameSize = m[2] !== undefined ? { d: toNum(m[2]) } : { w: toNum(m[3]), h: toNum(m[4]) };
+      (taps ??= []).push({ size, count: m[1] !== undefined ? Number(m[1]) : 1 });
+      rest = rest.replace(m[0], ' ');
+    }
+  }
   // a box written as three sizes («3010х95х220Н»): the longest is its length, the other two its cross-section (ADR 0115)
   const box = new RegExp(String.raw`${num}\s*[xXхХ×*]\s*${num}\s*[xXхХ×*]\s*${num}`).exec(rest);
   let boxLength: number | undefined;
@@ -118,6 +131,7 @@ export function parseName(name: string): NameParse {
     rest = rest.replace(m[0], ' ');
   }
   const out: NameParse = { sizes };
+  if (taps) out.taps = taps;
   if (/(щел|щіл|slot)\S*\s+(диффуз|дифуз|diffus)/iu.test(name)) out.openFace = true;
   if (boxLength !== undefined) out.length = boxLength;
   const parts = /(\d+)\s*(?:перемыч|перемич|перегород|partition)/iu.exec(rest);

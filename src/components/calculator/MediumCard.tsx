@@ -4,7 +4,7 @@ import { defaultConfig } from "@/lib/calc/config";
 import { useI18n } from "@/components/i18n";
 import type { Dictionary } from "@/lib/i18n/uk";
 import { kindTitle } from "./format";
-import { FittingSketch, hasRim } from "./FittingSketch";
+import { FittingSketch, sketchOptions } from "./FittingSketch";
 import { CloneIcon, TrashIcon } from "./ViewIcons";
 import { buttonClass, cardClass, dangerButtonClass } from "./styles";
 import { subs } from "./subscripts";
@@ -56,7 +56,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
   );
   const thumb = (size: string) => (
     <button type="button" onClick={onExpand} className={`${size} shrink-0 rounded-md border border-line bg-background p-1 hover:border-accent`} aria-label={dict.expandCard} title={dict.expandCard}>
-      <FittingSketch kind={row.kind} view="iso" thumb rim={hasRim(row)} />
+      <FittingSketch kind={row.kind} view="iso" thumb options={sketchOptions(row)} />
     </button>
   );
   const disabled = "disabled:cursor-default disabled:opacity-40";

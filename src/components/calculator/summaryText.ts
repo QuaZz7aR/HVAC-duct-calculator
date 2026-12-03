@@ -10,6 +10,7 @@ export function summaryText(item: SummaryItem, dict: Dictionary): string {
     case "steel": return t.steel[item.steel];
     case "allowanceCount": return t.allowanceCount[item.count];
     case "saddle": return t.saddle(item.mainMm);
+    case "taps": return dict.boxTaps.summary(item.label);
     default: return t[item.key](item.value);
   }
 }

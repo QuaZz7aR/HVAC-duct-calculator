@@ -57,7 +57,7 @@ In the English interface the same kinds have short English codes (C = circular, 
 | Branch-in collars | round (Квр), rectangular (Пвр) |
 | Dampers and check valves | round damper (КДК), rectangular damper (ПДК), round check valve (КЗК), rectangular check valve (ПЗК): the casing as a short duct (200 mm by default), counted by pieces |
 | Tees | round (КТ), round with a rectangular branch (КПТ), rectangular (ПТ), rectangular with a round branch (ПКТ) |
-| Beta | adapter / box (ПА), round offset (КУ), rectangular offset (ПУ), exhaust hood with a rectangular (ЗнП) or round (ЗнК) stub, not insulated: formulas from open sources, not yet confirmed by the engineer |
+| Beta | adapter / box (ПА, with built-in taps), round offset (КУ), rectangular offset (ПУ), exhaust hood with a rectangular (ЗнП) or round (ЗнК) stub, not insulated: formulas from open sources, not yet confirmed by the engineer |
 | Crosses | round with round branches (ККХ), round with rectangular branches (КПХ), rectangular with rectangular branches (ППХ), rectangular with round branches (ПКХ) |
 
 Tees and crosses subtract the branch openings from the main duct; thickness follows the main duct.
@@ -108,6 +108,6 @@ The suggestions form needs `RESEND_API_KEY` and `FEEDBACK_TO` in the environment
 
 ## Roadmap
 
-- Adapters with an open side, filter adapters (the beta covers closed boxes and offsets)
+- Filter adapters (the beta covers boxes with an open side and built-in taps, and offsets)
 - Aerodynamics as a separate mode
 - XLSX export of the specification

@@ -23,6 +23,10 @@ const allowanceCount = () =>
 // Saddle of the branches on a round main (ADR 0118); absent = off.
 const saddle = () => z.union([z.literal(0), z.literal(1)], { error: 'saddle.invalid' }).optional();
 
+// How many equal taps of one size an adapter has (ADR 0139).
+const tapCount = () =>
+  z.number({ error: typeError('box.tapCount') }).int({ error: 'box.tapCount' }).gte(1, { error: 'box.tapCount' });
+
 export function createSchemas(config: CalcConfig) {
   const angle = z
     .number({ error: typeError('field.invalid') })
@@ -60,6 +64,15 @@ export function createSchemas(config: CalcConfig) {
         ends: z.union([z.literal(0), z.literal(1), z.literal(2)], { error: 'box.ends' }),
         partitions: z.number({ error: typeError('field.invalid') }).int({ error: 'box.partitions' }).gte(0, { error: 'box.partitions' }).default(0),
         openFaces: z.union([z.literal(0), z.literal(1)], { error: 'box.openFaces' }).optional(),
+        // built-in taps (ADR 0139): sizes and stub length as on a standalone tap, a whole count of at least 1
+        taps: z
+          .array(
+            z.discriminatedUnion('shape', [
+              obj({ shape: z.literal('round'), diameter: size(), length: size(), count: tapCount() }),
+              obj({ shape: z.literal('rect'), width: size(), height: size(), length: size(), count: tapCount() }),
+            ]),
+          )
+          .optional(),
       }),
       obj({
         kind: z.literal('roundOffset'),

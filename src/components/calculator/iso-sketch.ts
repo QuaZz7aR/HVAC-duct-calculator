@@ -456,16 +456,25 @@ function reducer(s: Sketch, roundMain: boolean, roundSmall: boolean) {
   s.dim(...offset([top(len2 - P), top(len2)], [0, 0, 0.2]), sym.allowance, [0, -8]);
 }
 
-/** Adapter / box (ADR 0114): a closed rect box, end plates toned as plates, one partition shown dashed in the middle. */
-function box(s: Sketch) {
-  const [W, H, L] = [0.72, 0.5, 1.3];
-  s.prism("x", 0, L, W, H, W, H, "plate");
-  const mid = L / 2;
-  const q: V3[] = [[mid, -W / 2, -H / 2], [mid, W / 2, -H / 2], [mid, W / 2, H / 2], [mid, -W / 2, H / 2]];
-  q.forEach((a, i) => s.edge(a, q[(i + 1) % 4], true));
-  s.dim(...offset([[0, -W / 2, H / 2], [0, W / 2, H / 2]], [-0.18, 0, 0]), sym.width, [-8, -8]);
-  s.dim(...offset([[0, W / 2, -H / 2], [0, W / 2, H / 2]], [0, 0.14, 0]), sym.height, [-10, 5], "end");
-  s.dim(...offset([[0, W / 2, -H / 2], [L, W / 2, -H / 2]], [0, 0, -0.16]), sym.length, [-8, 20]);
+/**
+ * Adapter / box (ADR 0114, 0140): a rect box; each closed end is drawn as a plate a little larger than the box, so a closed far end
+ * shows its rim behind the box, an open end stays an opening; `openFace` leaves the top a₁ x L wall open (the slot under a diffuser).
+ */
+function box(s: Sketch, ends: 0 | 1 | 2, openFace: boolean) {
+  const [W, H, L, T, E] = [0.72, 0.5, 1.3, 0.05, 0.08];
+  const r = (x: number): V3[] => [[x, -W / 2, -H / 2], [x, W / 2, -H / 2], [x, W / 2, H / 2], [x, -W / 2, H / 2]];
+  const [r0, r1] = [r(0), r(L)];
+  const sides = r0.map((q, i) => [q, r0[(i + 1) % 4], r1[(i + 1) % 4], r1[i]]);
+  // on screen x = 0 is the far end and x = L the near one; one closed end is the far one, so the open end faces the viewer
+  const closedFar = ends >= 1;
+  const closedNear = ends === 2;
+  if (closedFar) s.prism("x", -T, 0, W + E, H + E, W + E, H + E, "plate", "plate");
+  s.solid([r0, r1, ...sides], ["opening", "opening", "face", "face", openFace ? "opening" : "face", "face"]);
+  if (closedNear) s.prism("x", L, L + T, W + E, H + E, W + E, H + E, "plate", "plate");
+  const out = closedFar ? T : 0;
+  s.dim(...offset([[0, -W / 2, H / 2], [0, W / 2, H / 2]], [-0.18 - out, 0, 0]), sym.width, [-8, -8]);
+  s.dim(...offset([[0, W / 2, -H / 2], [0, W / 2, H / 2]], [-out, 0.14 + (closedFar ? E / 2 : 0), 0]), sym.height, [-10, 5], "end");
+  s.dim(...offset([[0, W / 2, -H / 2], [L, W / 2, -H / 2]], [0, 0, -0.16 - E / 2]), sym.length, [-8, 20]);
 }
 
 /**
@@ -626,6 +635,9 @@ function hull(points: V2[]): V2[] {
 export interface IsoOptions {
   /** A hood's rim below the bottom edge is drawn only when the card has one. */
   rim?: boolean;
+  /** An adapter / box's closed ends (0 / 1 / 2, absent = 2) and its open face under a diffuser (ADR 0140). */
+  ends?: 0 | 1 | 2;
+  openFace?: boolean;
 }
 
 export function isoDrawing(kind: FittingKind, options: IsoOptions = {}): IsoDrawing {
@@ -649,7 +661,7 @@ function draw(s: Sketch, shape: SketchShape, roundMain: boolean, roundSmall: boo
       valveBlade(s, roundMain);
       break;
     case "box":
-      box(s);
+      box(s, options.ends ?? 2, options.openFace ?? false);
       break;
     case "offset":
       offsetDuct(s, roundMain);

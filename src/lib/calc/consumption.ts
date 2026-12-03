@@ -21,6 +21,8 @@ export function consumptionArea(f: Fitting, config: CalcConfig): number {
       return sheetArea({ ...f, length: Math.max(f.length, config.consumption.minReducerLengthMm) });
     case 'roundTap':
     case 'rectTap':
+    case 'rectBox':
+      // a box: the rings of its built-in taps (ADR 0139)
       return sheetArea(f) + tapRingArea(f, config);
     default:
       if (isTeeCross(f)) {

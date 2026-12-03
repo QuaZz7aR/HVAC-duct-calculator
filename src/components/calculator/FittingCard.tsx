@@ -4,11 +4,11 @@ import { defaultConfig } from "@/lib/calc/config";
 import { ChevronIcon, CloneIcon, TrashIcon } from "./ViewIcons";
 import { autoKey, isAuto } from "@/lib/form/auto-defaults";
 import { fieldColumns, isLongLabel } from "@/lib/form/layout";
-import { defaultAllowanceCount, hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
+import { defaultAllowanceCount, hasAllowance, isSelectField, isTap, selectFields, kindFields, noInsulation, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
 import type { RowOutcome } from "@/lib/form/calculate";
 import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
-import { FittingSketch, hasRim } from "./FittingSketch";
+import { FittingSketch, hasRim, sketchOptions } from "./FittingSketch";
 import { isoLegend } from "./sketch-spec";
 import { ErrorList, WarningList } from "./ErrorList";
 import { KindMenu } from "./KindMenu";
@@ -17,6 +17,7 @@ import { Info } from "./Info";
 import { TextField } from "./TextField";
 import { subs } from "./subscripts";
 import { MediumCard } from "./MediumCard";
+import { BoxTaps } from "./BoxTaps";
 
 interface Props {
   row: FormRow;
@@ -139,7 +140,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
         <figure className="mt-4 flex flex-col rounded-md border border-line bg-background p-4">
           <button type="button" className="flex flex-col text-left" onClick={onToggleSketch} aria-expanded={true} title={dict.sketch.hide}>
             <strong className="text-[13px] font-semibold uppercase tracking-wide text-muted">{dict.sketch.isoTitle}</strong>
-            <FittingSketch kind={row.kind} view="iso" rim={hasRim(row)} />
+            <FittingSketch kind={row.kind} view="iso" options={sketchOptions(row)} />
           </button>
           <figcaption className="pt-2 text-sm leading-snug text-muted">
             {subs(isoLegend(row.kind, dict, hasRim(row)).join("; "))}. {dict.sketch.note}
@@ -158,7 +159,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
           aria-label={showSketch ? dict.sketch.hide : dict.sketch.show}
           title={showSketch ? dict.sketch.hide : dict.sketch.show}
         >
-          <FittingSketch kind={row.kind} view="iso" thumb rim={hasRim(row)} />
+          <FittingSketch kind={row.kind} view="iso" thumb options={sketchOptions(row)} />
         </button>
         <h3 className="min-w-0 flex-1 self-center text-base font-medium leading-snug">
           <span className="text-muted">{position}.</span> {kindTitle(row.kind, dict)}
@@ -203,6 +204,25 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
         {kindFields[row.kind].map((f) => {
           const hint = autoKey(row.kind) === f.key ? (isAuto(row, f.key) && (row.values[f.key] ?? "") !== "" ? dict.autoValue : undefined) : undefined;
           const action = autoKey(row.kind) === f.key && !isAuto(row, f.key) ? { label: dict.resetAuto, onClick: () => onReset(f.key) } : undefined;
+          const info = (dict.help.fields as Partial<Record<string, string>>)[f.key];
+          if (isSelectField(f.key)) {
+            const key = f.key;
+            const options: readonly string[] = selectFields[key];
+            // a value off the list (empty, or typed before ADR 0140) stays shown as it is, and the validation reports it
+            const value = row.values[key] ?? "";
+            const known = options.includes(value);
+            return (
+              <label key={key} className="flex flex-col justify-end">
+                <span className={labelClass}>{fieldLabel(f)}{info && <Info text={info} />}</span>
+                <select className={selectClass} value={value} onChange={(e) => onValueChange(key, e.target.value)}>
+                  {!known && <option value={value} disabled className="bg-panel text-foreground">{value || "—"}</option>}
+                  {options.map((o) => (
+                    <option key={o} value={o} className="bg-panel text-foreground">{(dict.fieldOptions[key] as Record<string, string>)[o]}</option>
+                  ))}
+                </select>
+              </label>
+            );
+          }
           return (
             <div key={f.key} className={advancedFields.has(f.key) && !hasIssue(f.key) ? "contents adv-only" : "contents"}>
             <TextField
@@ -212,7 +232,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
               onChange={(v) => onValueChange(f.key, v)}
               hint={hint}
               action={action}
-              info={(dict.help.fields as Partial<Record<string, string>>)[f.key]}
+              info={info}
               wide={isLongLabel(`${fieldLabel(f)} ${hint ? `(${hint})` : ""} ${action?.label ?? ""}`.trim())}
             />
             </div>
@@ -266,6 +286,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
           </label>
         )}
       </div>
+      {row.kind === "rectBox" && <BoxTaps taps={row.boxTaps ?? []} onChange={(boxTaps) => onPatch({ boxTaps })} />}
       {showSketch && <div className="hidden sm:block">{sketch}</div>}
       {outcome && !outcome.ok && <ErrorList issues={outcome.issues} />}
       {outcome?.ok && <WarningList warnings={outcome.result.warnings} />}

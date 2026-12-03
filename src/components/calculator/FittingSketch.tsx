@@ -3,7 +3,7 @@ import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
 import type { FormRow } from "@/lib/form/fields";
 import { parseNumber } from "@/lib/form/calculate";
-import { isoDrawing, type IsoTone } from "./iso-sketch";
+import { isoDrawing, type IsoOptions, type IsoTone } from "./iso-sketch";
 import { sketchSpecs } from "./sketch-spec";
 
 export type SketchView = "side" | "profile" | "iso";
@@ -198,8 +198,8 @@ function lineBox(items: ReturnType<typeof isoDrawing>["items"]): [number, number
 }
 
 /** Isometric view: faces turned to the viewer, hidden edges dashed, dimension lines with extension lines and arrows, the letter beside them. */
-function Iso({ kind, label, thumb = false, rim = false }: { kind: FittingKind; label: string; thumb?: boolean; rim?: boolean }) {
-  const { items, box: full } = isoDrawing(kind, { rim });
+function Iso({ kind, label, thumb = false, options = {} }: { kind: FittingKind; label: string; thumb?: boolean; options?: IsoOptions }) {
+  const { items, box: full } = isoDrawing(kind, options);
   const box = thumb ? lineBox(items) : full;
   const pts = (q: [number, number][]) => q.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
@@ -246,12 +246,12 @@ function Iso({ kind, label, thumb = false, rim = false }: { kind: FittingKind; l
 }
 
 /** Schematic of a fitting (`thumb`: the isometric view as a small preview without letters, fills its box): isometric, side view or cross-section ("в профіль"). Not to scale; labels sit beside the drawing, never on it. */
-/** `rim`: a hood's rim is drawn (the card has one, ADR 0134). */
-export function FittingSketch({ kind, view = "side", thumb = false, rim = false }: { kind: FittingKind; view?: SketchView; thumb?: boolean; rim?: boolean }) {
+/** `options`: what the card's values change in the drawing (a hood's rim, ADR 0134; a box's ends and open face, ADR 0140), from `sketchOptions`. */
+export function FittingSketch({ kind, view = "side", thumb = false, options }: { kind: FittingKind; view?: SketchView; thumb?: boolean; options?: IsoOptions }) {
   const { dict } = useI18n();
   const viewTitle = { side: dict.sketch.sideTitle, profile: dict.sketch.profileTitle, iso: dict.sketch.isoTitle };
   const label = `${kindTitle(kind, dict)}: ${viewTitle[view]}`;
-  if (view === "iso") return <Iso kind={kind} label={label} thumb={thumb} rim={rim} />;
+  if (view === "iso") return <Iso kind={kind} label={label} thumb={thumb} options={options} />;
   return (
     <svg viewBox="0 0 300 184" role="img" aria-label={label} className="mx-auto h-auto w-full max-w-sm">
       {view === "side" ? <Side kind={kind} /> : <Profile kind={kind} />}
@@ -262,4 +262,14 @@ export function FittingSketch({ kind, view = "side", thumb = false, rim = false 
 /** A hood row has a rim when its «Борт знизу» is a positive number. */
 export function hasRim(row: FormRow): boolean {
   return (parseNumber(row.values.skirt) ?? 0) > 0;
+}
+
+/** The drawing options a row's values give: a hood's rim, a box's closed ends and open face. */
+export function sketchOptions(row: FormRow): IsoOptions {
+  const ends = row.values.ends?.trim();
+  return {
+    rim: hasRim(row),
+    ends: ends === "0" ? 0 : ends === "1" ? 1 : 2,
+    openFace: row.values.openFaces?.trim() === "1",
+  };
 }

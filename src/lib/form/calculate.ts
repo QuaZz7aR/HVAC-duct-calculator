@@ -1,3 +1,4 @@
+import { rawBoxTaps } from './box-taps';
 import { airAtConditions } from '../calc/air';
 import { defaultConfig, type CalcConfig, type InsulationMaterial } from '../calc/config';
 import { assembleSection } from '../calc/section';
@@ -91,6 +92,8 @@ function parseRow(row: FormRow, schemas: ReturnType<typeof createSchemas>, confi
     if (isTap(row.kind)) raw.mainDiameter = parseNumber(saddle);
     else raw.saddle = saddle === '1' ? 1 : 0;
   }
+  // the taps built into an adapter (ADR 0139)
+  if (row.kind === 'rectBox' && row.boxTaps?.length) raw.taps = rawBoxTaps(row.boxTaps, parseNumber);
   // fitting and quantity go through the sheet-list item schema; its issues for the fitting carry a leading 'fitting' path segment
   // an empty quantity is NaN here so it reports quantity.invalid, as before, not the schema's generic field.required
   const item = validate(schemas.sheetListItem, { fitting: raw, quantity: parseNumber(row.quantity) ?? NaN });
