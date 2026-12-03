@@ -128,6 +128,9 @@ export function newRow(id: number, kind: FittingKind = 'roundStraight'): FormRow
 /** The kind has an allowance, so the number of allowances applies to it. */
 export const hasAllowance = (kind: FittingKind) => kindFields[kind].some((f) => f.key === 'allowance');
 
+/** The number of allowances a card shows and the core takes when none is chosen: a hood has its connection at the stub only (ADR 0138). */
+export const defaultAllowanceCount = (kind: FittingKind): '1' | '2' => (noInsulation.has(kind) ? '1' : '2');
+
 /** Kinds whose branch can sit on a round main and so take the saddle choice (ADR 0118). */
 export const saddleKinds: ReadonlySet<FittingKind> = new Set<FittingKind>(['roundTap', 'rectTap', 'roundTee', 'roundTeeRectBranch', 'roundCross', 'roundCrossRectBranches']);
 export const isTap = (k: FittingKind) => k === 'roundTap' || k === 'rectTap';

@@ -5,7 +5,9 @@
  * - Sizes in mm, `area` in m2 for ONE piece, Math.PI.
  * - Outer surface of the layer t mm thick: 2(lw + lh + wh) with each of l, w, h + 2t, minus the openings at their own size
  *   (round pi d^2 / 4, rect a x b). No metal, no cutting coefficient.
- * - Open formula, not from the engineer's Excel (the Excel has no equipment); TODO(confirm) with the engineer.
+ * - Open formula, NOT the engineer's Excel: his «Шаблон» row 26 «Обладнання» has (A+2t)·L·2 + (A+2t)·B·2 + (B+2t)·L·2
+ *   (no +2t on the length, B once without it, openings not subtracted): 4.84 m2 for 1000 x 500, L 1.1 m, t 50, ours 5.40.
+ *   The owner keeps ours (ADR 0137).
  */
 import type {Equipment} from '../equipment';
 

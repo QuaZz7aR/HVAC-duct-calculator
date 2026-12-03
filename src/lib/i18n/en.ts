@@ -122,7 +122,7 @@ export const en: Dictionary = {
       insulation: (mm: string) => `insul. ${mm}`,
       cladding: 'cladding',
       steel: { stainless: 'stainless', black: 'black', painted: 'painted' },
-      allowanceCount: { 1: '1 allowance', 0: 'no allowance' },
+      allowanceCount: { 2: '2 allowances', 1: '1 allowance', 0: 'no allowance' },
       allowance: (mm: string) => `allowance ${mm}`,
       maxPiece: (mm: string) => (mm === '0' ? 'no piece split' : `piece ${mm}`),
       ends: (n: string) => `ends ${n}`,
@@ -390,7 +390,7 @@ export const en: Dictionary = {
     info: 'Explanation',
     fields: {
       allowance: 'Allowance p: extra wall length at each connection, so a flange has somewhere to attach. The flange itself is not counted.',
-      allowanceCount: 'How many ends of the fitting get the allowance: 2 both, 1 one, 0 none. On tees and crosses these are the ends of the run.',
+      allowanceCount: 'How many ends of the fitting get the allowance: 2 both, 1 one, 0 none. On tees and crosses these are the ends of the run. On a hood 1 = the stub (default), 2 = the bottom too.',
       centerRadius: 'Suggested from the size (R = d₁) until you type your own value. «reset to auto» brings the suggestion back.',
       innerRadius: 'Suggested from the size (R = 0.5 a₁) until you type your own value. «reset to auto» brings the suggestion back.',
       maxPiece: 'The straight is split into pieces of this length, to show how many to order. 0 turns splitting off. The area does not change.',
