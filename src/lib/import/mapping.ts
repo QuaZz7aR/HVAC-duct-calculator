@@ -1,9 +1,10 @@
+import { newBoxTap } from '../form/box-taps';
 import type { CalcConfig } from '../calc/config';
 import { mToMm } from '../calc/units';
 import { applyAutoDefaults, setFieldValue } from '../form/auto-defaults';
 import { defaultValues } from '../form/defaults';
 import { initialValues, kindFields, newRow, type FieldKey, type FittingKind, type FormRow, type SizeConflict } from '../form/fields';
-import { parseName, recognizeKind, type NameSize } from './recognize';
+import { parseName, recognizeKind, type NameParse, type NameSize } from './recognize';
 import { rowLines, type Cell, type Table } from './xlsx';
 
 /**
@@ -212,11 +213,14 @@ export interface ImportRow {
   conflicts?: SizeConflict[];
   /** The number of text lines of a PDF the row was joined from (a wrapped cell, ADR 0100); absent = one. */
   joined?: number;
+  /** Taps in the name (ADR 0139), added to the card when the row is an adapter / box. */
+  taps?: NonNullable<NameParse['taps']>;
   /** The quantity cell holds an Excel error such as «###» (a narrow column in a printed PDF): the quantity is left empty, never 1 (ADR 0115). */
   quantityUnreadable?: boolean;
 }
 
-interface RawSizes { cells: Partial<Record<SizeSlot, number>>; sizes: NameSize[]; extra: Partial<Record<SizeSlot, number>> }
+/** `plainSizes`: every size of the name, the taps' too (ADR 0139); used when the row is not a box, so a tap size read from the name is not lost. */
+interface RawSizes { cells: Partial<Record<SizeSlot, number>>; sizes: NameSize[]; extra: Partial<Record<SizeSlot, number>>; plainSizes?: NameSize[] }
 
 /** Shapes of the main and the second size from the columns: A with B is rect, A alone round; the same for a / b. */
 function columnShapes(c: Partial<Record<SizeSlot, number>>): NameSize[] {
@@ -296,7 +300,8 @@ export function importRows(table: Table, mapping: Mapping): ImportRow[] {
     if (parsed.offset !== undefined) extra.H = parsed.offset;
     if (parsed.partitions !== undefined) extra.P = parsed.partitions;
     if (parsed.openFace) extra.O = 1;
-    const raw: RawSizes = { cells, sizes: parsed.sizes, extra };
+    const raw: RawSizes = { cells, sizes: parsed.sizes, extra, ...(parsed.taps ? { plainSizes: parseName(name, false).sizes } : {}) };
+    const taps = parsed.taps ? { taps: parsed.taps } : {};
     const qty = cellNumber(get(r, 'quantity'));
     // «###» or «#VALUE!» in the quantity: the row is kept with an empty quantity, so the card asks for it (ADR 0115)
     const unreadable = qty === undefined && excelError(get(r, 'quantity'));
@@ -311,10 +316,10 @@ export function importRows(table: Table, mapping: Mapping): ImportRow[] {
     if (!kind) {
       // a row with a size or a quantity may be a part we do not know (утка, адаптер): show it; text only is a total or a note
       const status: ImportStatus = hasSize || (qty !== undefined && name !== '') ? 'unknown' : 'skip';
-      out.push({ ...base, status, quantity, position, raw, ...flag });
+      out.push({ ...base, status, quantity, position, raw, ...flag, ...taps });
       continue;
     }
-    out.push(withKind({ ...base, quantity, position, raw, status: 'unknown', ...flag }, kind));
+    out.push(withKind({ ...base, quantity, position, raw, status: 'unknown', ...flag, ...taps }, kind));
   }
   return out;
 }
@@ -322,7 +327,8 @@ export function importRows(table: Table, mapping: Mapping): ImportRow[] {
 /** The row with a kind chosen by hand (or undefined = skip it); its sizes are read again for that kind. */
 export function withKind(row: ImportRow, kind: FittingKind | undefined): ImportRow {
   if (!kind) return { ...row, kind: undefined, status: row.status === 'ok' ? 'unknown' : row.status, values: {} };
-  const { cells, sizes, extra } = row.raw;
+  const { cells, extra } = row.raw;
+  const sizes = kind !== 'rectBox' && row.raw.plainSizes ? row.raw.plainSizes : row.raw.sizes;
   // the angle in a name is only an angle on an elbow («ППК ..., тип 4» is not 4°)
   const named = { ...(/Elbow$/.test(kind) ? extra : /Offset$/.test(kind) ? { L: extra.L, H: extra.H } : kind === 'rectBox' ? { L: extra.L, P: extra.P, O: extra.O } : { L: extra.L }), ...nameSlots(kind, sizes) };
   return { ...row, kind, status: 'ok', values: rowValues(kind, cells, named), conflicts: sizeConflicts(kind, cells, named) };
@@ -357,6 +363,12 @@ export function toFormRows(rows: ImportRow[], firstId: number, config: CalcConfi
     // a row the file names but gives no size for is added with a warning, never filled silently
     if (!kindFields[r.kind].some((f) => r.values[f.key] !== undefined)) row = { ...row, noSizes: true };
     if (r.joined) row = { ...row, joinedLines: r.joined };
+    // an adapter's taps from its name (ADR 0139), with the stub length of a new tap
+    if (r.kind === 'rectBox' && r.taps?.length) {
+      row = { ...row, boxTaps: r.taps.map((t) => ('d' in t.size
+        ? { ...newBoxTap('round'), a: String(t.size.d), count: String(t.count) }
+        : { ...newBoxTap('rect'), a: String(t.size.w), b: String(t.size.h), count: String(t.count) })) };
+    }
     out.push(row);
   }
   return out;

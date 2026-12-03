@@ -1,3 +1,4 @@
+import { boxTapsLabel } from "@/lib/form/box-taps";
 import { uk, type Dictionary } from "@/lib/i18n/uk";
 import { defaultConfig } from "@/lib/calc/config";
 import { kindFields, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
@@ -36,6 +37,8 @@ export function sizeLabel(row: FormRow, dict: Dictionary = uk): string {
     if (pair && keys.includes(pair[1])) parts.push(`${sizeSymbol(pair[0], s)}×${sizeSymbol(pair[1], s)} ${v(pair[0])}×${v(pair[1])}`);
     else if (!pairs.some(([a, b]) => b === k && keys.includes(a))) parts.push(`${sizeSymbol(k, s)} ${v(k)}${k === "angle" ? "°" : ""}`);
   }
+  // an adapter's built-in taps (ADR 0139), so the results and the export tell the row apart
+  if (row.kind === "rectBox" && row.boxTaps?.length) parts.push(dict.boxTaps.summary(boxTapsLabel(row.boxTaps)));
   return parts.join(" · ");
 }
 

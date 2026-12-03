@@ -1,3 +1,4 @@
+import type { BoxTapText } from './box-taps';
 import { defaultConfig } from '../calc/config';
 import type { Fitting } from '../calc/types';
 
@@ -82,6 +83,11 @@ export const kindFields: Record<FittingKind, FieldDef[]> = {
   rectHoodRoundStub: [{ key: 'width' }, { key: 'height' }, { key: 'smallDiameter' }, { key: 'length' }, skirt, allowance],
 };
 
+/** Fields chosen from a short list instead of typed (ADR 0140): the box's closed ends and open face, in the order the select shows them. */
+export const selectFields = { ends: ['2', '1', '0'], openFaces: ['0', '1'] } as const satisfies Partial<Record<FieldKey, readonly string[]>>;
+export type SelectField = keyof typeof selectFields;
+export const isSelectField = (key: FieldKey): key is SelectField => key in selectFields;
+
 /** One form row; every value is the raw text the user typed. */
 export interface FormRow {
   id: number;
@@ -98,6 +104,8 @@ export interface FormRow {
   insulation?: string;
   /** Cladding over the insulation, for outdoor ducts (ADR 0124): '1' = on, empty or absent = off. Needs an insulation material. */
   cladding?: string;
+  /** Taps built into an adapter / box (ADR 0139); absent or empty = none. Used only by `rectBox`. */
+  boxTaps?: BoxTapText[];
   /** Steel type (`steelTypes` in steel.ts, ADR 0120); empty or absent = galvanized. */
   steel?: string;
   /** Auto-filled fields (see auto-defaults.ts) that the user has typed over; they stop following the size. */

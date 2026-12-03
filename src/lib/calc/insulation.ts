@@ -1,4 +1,5 @@
 import type { CalcConfig, InsulationMaterial } from './config';
+import { insulatedTaps } from './box-taps';
 import { sheetArea } from './sheet-area';
 import type { Fitting, SheetListItem } from './types';
 import { mmToM } from './units';
@@ -23,9 +24,11 @@ export function insulated(f: Fitting, t: number): Fitting {
     case 'rectCheckValve':
     case 'rectCap':
     case 'rectTap':
-    case 'rectBox':
     case 'rectOffset':
       return { ...f, width: f.width + d, height: f.height + d };
+    case 'rectBox':
+      // the built-in tap stubs are insulated with the box (ADR 0139), the ring is not (as on a standalone tap)
+      return { ...f, width: f.width + d, height: f.height + d, taps: insulatedTaps(f.taps, t) };
     case 'roundElbow':
       // the centre-line radius is the same for the duct and its insulation
       return { ...f, diameter: f.diameter + d };

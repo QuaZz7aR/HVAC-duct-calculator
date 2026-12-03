@@ -17,6 +17,7 @@ function fieldLabel(issue: FormIssue, dict: Dictionary, fmt: (n: number, digits?
     const name = steel ? `${dict.steel.types[toSteel(steel)]} ` : "";
     return dict.price.metalLabel(name + fmt(Number(t), 2));
   }
+  if (key === "taps") return `${dict.boxTaps.tap} ${Number(issue.path[1]) + 1}`;
   if (key === "claddingPrice") return dict.price.claddingLabel;
   if (key === "insulationPrice") {
     const code = String(issue.path[1]);

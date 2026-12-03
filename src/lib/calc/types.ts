@@ -68,9 +68,10 @@ export type Fitting =
   | { kind: 'rectCross'; width: number; height: number; branchWidth: number; branchHeight: number; allowance: number; allowanceCount?: AllowanceCount }
   | { kind: 'rectCrossRoundBranches'; width: number; height: number; branchDiameter: number; allowance: number; allowanceCount?: AllowanceCount }
   // BETA (ADR 0113). Adapter / box (Excel «Адаптор»): rect box width x height x length; `ends` closed end plates (0 / 1 / 2),
-  // `partitions` inner plates width x height (slot-diffuser adapters). Stubs and taps are separate rows (Квр, Пвр).
+  // `partitions` inner plates width x height (slot-diffuser adapters).
   // `openFaces` (absent = 0): one a₁ x L wall left open, e.g. the slot of a slot-diffuser adapter (ADR 0116)
-  | { kind: 'rectBox'; width: number; height: number; length: number; ends: 0 | 1 | 2; partitions: number; openFaces?: 0 | 1 }
+  // `taps` (absent = none): branch-in stubs built into the box, each counted like a standalone tap Квр / Пвр (ADR 0139)
+  | { kind: 'rectBox'; width: number; height: number; length: number; ends: 0 | 1 | 2; partitions: number; openFaces?: 0 | 1; taps?: BoxTap[] }
   // BETA (ADR 0113). Offsets («утка»): axial length `length`, shift `offset` of the axis. Rect: `width` is the side in the offset plane.
   | { kind: 'roundOffset'; diameter: number; length: number; offset: number; allowance: number; allowanceCount?: AllowanceCount }
   | { kind: 'rectOffset'; width: number; height: number; length: number; offset: number; allowance: number; allowanceCount?: AllowanceCount }
@@ -115,3 +116,11 @@ export interface ThicknessGroup {
   thicknessMm: number;
   area: number; // m2, including the cutting-waste factor, times quantity
 }
+
+/**
+ * A branch-in stub built into an adapter / box (ADR 0139), sizes in mm: round (diameter) or rect (width x height), stub `length`,
+ * `count` equal stubs. Each one is counted as the standalone tap of the same size (roundTap / rectTap, no saddle).
+ */
+export type BoxTap =
+  | { shape: 'round'; diameter: number; length: number; count: number }
+  | { shape: 'rect'; width: number; height: number; length: number; count: number };

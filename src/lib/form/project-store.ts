@@ -1,3 +1,4 @@
+import { toBoxTap } from './box-taps';
 import { kindFields, type FieldKey, type FittingKind, type FormRow } from './fields';
 import { defaultConfig } from '../calc/config';
 import { defaultSettings, sheetKey, thicknessTables, type SettingsText } from './settings';
@@ -61,6 +62,10 @@ function parseRow(v: unknown): FormRow | undefined {
   opt('position');
   opt('saddle');
   opt('steel');
+  if (kind === 'rectBox' && Array.isArray(v.boxTaps)) {
+    const taps = v.boxTaps.map(toBoxTap).filter((t) => t !== undefined);
+    if (taps.length) row.boxTaps = taps;
+  }
   if (Array.isArray(v.manual)) row.manual = v.manual.filter((k): k is FieldKey => typeof k === 'string' && keys.has(k));
   if (v.preset === true) row.preset = true;
   if (v.noSizes === true) row.noSizes = true;

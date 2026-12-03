@@ -153,6 +153,8 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0136](adr/0136-protected-fixtures-check-in-ci.md) | CI step «Protected files» in `check`: fixtures and existing tests change only through the owner's own commits (no agent trailer). |
 | [0137](adr/0137-equipment-formula-differs-from-the-template.md) | Equipment insulation keeps all sizes + 2t minus openings; the engineer's template row 26 (no 2t on the length, no opening subtraction) gives about 10 % less; the owner keeps ours | 2026-12-03 | Accepted |
 | [0138](adr/0138-hood-allowance-at-the-stub-only.md) | A hood takes 1 allowance by default, at the stub; 2 adds the bottom; 1 is the stub perimeter, not the mean | 2026-12-03 | Accepted (beta) |
+| [0139](adr/0139-taps-built-into-an-adapter.md) | ПА: built-in taps (round / rect, l, n), each counted as Квр / Пвр with the ring, hole not subtracted, box thickness; read from the name on import | 2026-12-03 | Accepted (beta, `TODO(confirm)`) |
+| [0140](adr/0140-box-ends-and-open-face-as-selects.md) | ПА: closed ends and open face as selects; the sketch draws the end plates and the open face | 2026-12-03 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
@@ -165,6 +167,7 @@ Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-
 Find them all with `grep -rn "TODO(confirm)" src`.
 | Where | What is unconfirmed |
 |---|---|
+| `calc/box-taps.ts`, `sheet-area.ts` / `tap-ring.ts` `rectBox` | Built-in taps of an adapter ([0139](adr/0139-taps-built-into-an-adapter.md)): the 50 mm ring counted, the hole in the box wall not subtracted, the taps at the box thickness, stub prefill 100 mm (`form/box-taps.ts`). The engineer's Kyiv figures seem not to add the taps, his template adds one stub without a ring. |
 | `form/equipment.ts` `newEquipment` | Equipment prefills 1500 x 800 x 600, two openings 400 x 300 (ADR 0126); the formula itself is settled (ADR 0137) |
 | `calc/config.ts` thickness | Default is the ДБН table (`dbnThickness`, engineer: "do it by ДБН", 2026-10-19). Open: sizes between the listed ones take the next larger listed size (our rule); fire-resistant ducts (>= 0.8 mm) are not modelled. `engineerThickness` (0.55 / 0.7 at 400 mm, confirmed 2026-10-16) is the selectable option; it keys rect by the equivalent diameter, as his template and orders (2026-11-16, [0041](adr/0041-engineer-table-by-equivalent-diameter-and-allowance-count.md)). His Пвр seems keyed by the width only: not followed, asked the owner. |
 | `calc/config.ts` order | Margin 20 % is "probably the margin for ordering metal" (engineer, unsure); the offered sheet sizes and the default 1250 x 2500 are not from a supplier. |

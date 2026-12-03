@@ -23,6 +23,7 @@ export const errorCodes = [
   'box.ends',
   'box.partitions',
   'box.openFaces',
+  'box.tapCount',
   'saddle.invalid',
   'offset.negative',
   'equipment.openings',
