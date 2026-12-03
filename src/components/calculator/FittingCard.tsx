@@ -4,7 +4,7 @@ import { defaultConfig } from "@/lib/calc/config";
 import { ChevronIcon, CloneIcon, TrashIcon } from "./ViewIcons";
 import { autoKey, isAuto } from "@/lib/form/auto-defaults";
 import { fieldColumns, isLongLabel } from "@/lib/form/layout";
-import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
+import { defaultAllowanceCount, hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FittingKind, type FormRow } from "@/lib/form/fields";
 import type { RowOutcome } from "@/lib/form/calculate";
 import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
@@ -221,7 +221,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
         {hasAllowance(row.kind) && (
           <label className={`${hasIssue("allowanceCount") ? "" : "adv-only "}flex flex-col justify-end`}>
             <span className={labelClass}>{dict.allowanceCount.field}<Info text={dict.help.fields.allowanceCount} /></span>
-            <select className={selectClass} value={row.allowanceCount || "2"} onChange={(e) => onPatch({ allowanceCount: e.target.value })}>
+            <select className={selectClass} value={row.allowanceCount || defaultAllowanceCount(row.kind)} onChange={(e) => onPatch({ allowanceCount: e.target.value })}>
               {(["2", "1", "0"] as const).map((n) => (
                 <option key={n} value={n} className="bg-panel text-foreground">{dict.allowanceCount.options[n]}</option>
               ))}

@@ -24,16 +24,18 @@ export function developedLength(f: Fitting): number {
       // bend arc along the center radius plus the connection allowance at each counted end
       return centerlineLength(f) + allowanceLength(f);
     case 'rectToRoundReducer':
-    case 'rectHoodRoundStub':
       // Area-equivalent length (transition area / mean perimeter), like rectReducer; allowance strips at the counted ends.
-      // A hood with a round stub (BETA, ADR 0125) is the same transition; its rim is added in sheetArea.
       return rectToRoundArea(f) / rectToRoundMeanPerimeter(f) + allowanceLength(f);
+    case 'rectHoodRoundStub':
+      // BETA, ADR 0125 / 0137: the rect-to-round transition; area-equivalent length of the whole sheet (strips and rim in sheetArea)
+      return sheetArea(f) / rectToRoundMeanPerimeter(f);
     case 'rectReducer':
-    case 'rectHood':
       // Area-equivalent length (total face area / mean perimeter), NOT a physical edge length: there is no single slant.
       // Top/bottom trapezoids slope by (H - h) / 2, side trapezoids by (W - w) / 2; allowance strips at the counted ends.
-      // A hood (BETA, ADR 0125) is the same pyramid frustum standing on its open bottom; its rim is added in sheetArea.
       return rectFrustumArea(f) / rectFrustumPerimeter(f) + allowanceLength(f);
+    case 'rectHood':
+      // BETA, ADR 0125 / 0137: the pyramid frustum on its open bottom; area-equivalent length of the whole sheet (strips and rim in sheetArea)
+      return sheetArea(f) / rectFrustumPerimeter(f);
     case 'roundReducer': {
       // cone generatrix (slant height) plus the connection allowance at each counted end
       const slant = Math.sqrt(mmToM(f.length) ** 2 + ((mmToM(f.diameter) - mmToM(f.smallDiameter)) / 2) ** 2);
@@ -107,10 +109,11 @@ export function sheetArea(f: Fitting): number {
       return rectFrustumPerimeter(f) * developedLength(f);
     case 'rectHood':
       // BETA, ADR 0125: four trapezoid faces + allowance strips, plus the vertical rim: bottom perimeter x skirt (the bottom stays open)
-      return rectFrustumPerimeter(f) * developedLength(f) + hoodRim(f);
+      // allowance strips: the stub always first, the open bottom only with 2 (ADR 0137)
+      return rectFrustumArea(f) + hoodStrips(f, 2 * (mmToM(f.smallWidth) + mmToM(f.smallHeight))) + hoodRim(f);
     case 'rectHoodRoundStub':
       // BETA, ADR 0125: rect-to-round transition + allowance strips, plus the vertical rim (the bottom stays open)
-      return rectToRoundMeanPerimeter(f) * developedLength(f) + hoodRim(f);
+      return rectToRoundArea(f) + hoodStrips(f, Math.PI * mmToM(f.smallDiameter)) + hoodRim(f);
     case 'roundReducer':
       // frustum surface: mean circumference x developed length (cone wall + allowance strips at both ends)
       return (Math.PI * (mmToM(f.diameter) + mmToM(f.smallDiameter)) / 2) * developedLength(f);
@@ -228,6 +231,16 @@ function rectFrustumArea(f: RectFrustum): number {
 /** Vertical rim of a hood, m2: bottom perimeter x rim height. */
 function hoodRim(f: { width: number; height: number; skirt: number }): number {
   return 2 * (mmToM(f.width) + mmToM(f.height)) * mmToM(f.skirt);
+}
+
+/**
+ * Allowance strips of a hood (ADR 0137): the stub end carries the connection, the open bottom has none, so the default
+ * is 1 strip (the stub perimeter); 2 adds the bottom perimeter, 0 none.
+ */
+function hoodStrips(f: { width: number; height: number; allowance: number; allowanceCount?: AllowanceCount }, stubPerimeter: number): number {
+  const count = f.allowanceCount ?? 1;
+  const p = mmToM(f.allowance);
+  return (count >= 1 ? stubPerimeter * p : 0) + (count === 2 ? 2 * (mmToM(f.width) + mmToM(f.height)) * p : 0);
 }
 
 /** Mean of the rect and round end perimeters, m. */

@@ -1,5 +1,5 @@
 import { defaultConfig } from '../calc/config';
-import { hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FormRow } from './fields';
+import { defaultAllowanceCount, hasAllowance, isTap, kindFields, noInsulation, saddleKinds, type FieldKey, type FormRow } from './fields';
 import { toSteel, type SteelType } from './steel';
 
 /**
@@ -10,7 +10,7 @@ export type SummaryItem =
   | { key: 'insulation'; mm: string }
   | { key: 'cladding' }
   | { key: 'steel'; steel: Exclude<SteelType, 'galvanized'> }
-  | { key: 'allowanceCount'; count: '0' | '1' }
+  | { key: 'allowanceCount'; count: '0' | '1' | '2' }
   | { key: 'allowance' | 'maxPiece' | 'ends' | 'openFaces' | 'skirt'; value: string }
   | { key: 'saddle'; mainMm?: string };
 
@@ -29,7 +29,8 @@ export function cardSummary(row: FormRow): SummaryItem[] {
     const value = (row.values[key] ?? '').trim();
     if (value !== '' && value !== (f.initial ?? '')) items.push({ key, value });
   }
-  if (hasAllowance(row.kind) && (row.allowanceCount === '0' || row.allowanceCount === '1')) items.push({ key: 'allowanceCount', count: row.allowanceCount });
+  const count = row.allowanceCount;
+  if (hasAllowance(row.kind) && (count === '0' || count === '1' || count === '2') && count !== defaultAllowanceCount(row.kind)) items.push({ key: 'allowanceCount', count });
   const saddle = (row.saddle ?? '').trim();
   if (saddleKinds.has(row.kind) && saddle !== '' && saddle !== '0') items.push(isTap(row.kind) ? { key: 'saddle', mainMm: saddle } : { key: 'saddle' });
   if (!noInsulation.has(row.kind)) {
