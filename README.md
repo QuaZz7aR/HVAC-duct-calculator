@@ -76,14 +76,6 @@ The reference is a calculation spreadsheet that a practising HVAC engineer has u
 
 Every engineering decision has its own record in [`docs/adr/`](docs/adr/) (context, decision, consequences, source), indexed in [`docs/decisions.md`](docs/decisions.md).
 
-## How it is built
-
-The project is a one-person product built with AI coding agents (Claude Code) under engineering rules written down in the repository:
-
-- **Roles.** The owner sets the goals, reviews every diff and merges; agents work on their own branch, run the tests and a code review, then open a pull request. `main` is protected: a pull request and a green CI check are required.
-- **Rules the agents follow** live in [`CLAUDE.md`](CLAUDE.md): units, naming, the domain rules already decided, and the one rule that matters most: an expected value in a fixture is never changed to make a test pass. Agents do not edit fixtures (a CI check enforces it); when one is needed they prepare a patch for the owner.
-- **Decisions are recorded, not remembered.** Each change of behaviour comes with an ADR and the docs updated in the same pull request, so a new session starts from the written context, not from memory.
-
 ## Architecture
 
 ```
