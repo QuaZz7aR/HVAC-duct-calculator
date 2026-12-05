@@ -11,11 +11,13 @@ type V3 = [number, number, number];
 export type V2 = [number, number];
 
 /** face = wall, opening = an open end, plate = a cap's end plate, ghost = the duct a tap is cut into. */
-export type IsoTone = "face" | "opening" | "plate" | "ghost";
+export type IsoTone = "face" | "opening" | "plate" | "ghost" | "glass" | "blade";
 
 export type IsoItem =
   | { type: "face"; points: V2[]; tone: IsoTone; stroke?: false }
   | { type: "outline"; points: V2[] }
+  | { type: "rod"; a: V2; b: V2 }
+  | { type: "flow"; a: V2; b: V2 }
   | { type: "edge"; a: V2; b: V2; hidden: boolean }
   | { type: "dim"; a: V2; b: V2; label: string; at: V2; anchor: "start" | "middle" | "end"; ext: [V2, V2][] }
   | { type: "radius"; center: V2; to: V2; label: string; at: V2 }
@@ -126,6 +128,16 @@ class Sketch {
       const mid = scale(add(a, b), 0.5);
       this.edge(a, b, dot(sub(mid, centre), view) <= 0);
     });
+  }
+
+  /** A spindle, lever or hinge: a thick dark bar. */
+  rod(a: V3, b: V3) {
+    this.items.push({ type: "rod", a: p(a), b: p(b) });
+  }
+
+  /** The air's direction: a line with an arrowhead at b. */
+  flow(a: V3, b: V3) {
+    this.items.push({ type: "flow", a: p(a), b: p(b) });
   }
 
   /** Centre line of a bent duct, dash-dot. */
@@ -273,7 +285,6 @@ class Sketch {
 const mainR = 0.32;
 const rectW = 0.72;
 const rectH = 0.44;
-const len = 1.5;
 
 /** Ends of a horizontal circle's diameter that runs level on screen, raised to height z, for its dimension line. */
 function flatDiameter(r: number, z: number): [V3, V3] {
@@ -292,7 +303,7 @@ function offset(from: [V3, V3], off: V3): [[V3, V3], V3, V3] {
   return [from, add(from[0], off), add(from[1], off)];
 }
 
-function straight(s: Sketch, round: boolean, cap: boolean) {
+function straight(s: Sketch, round: boolean, cap: boolean, len = 1.5) {
   if (round) {
     s.cylinder([0, 0, 0], [len, 0, 0], mainR);
     if (cap) s.cylinder([len, 0, 0], [len + 0.06, 0, 0], mainR * 1.1, "plate", "plate");
@@ -309,20 +320,68 @@ function straight(s: Sketch, round: boolean, cap: boolean) {
   }
 }
 
-/** The blade of a damper or check valve inside its casing (hidden outline at mid-length) and the spindle above it. */
-function valveBlade(s: Sketch, round: boolean) {
-  const x = len / 2;
-  const top = round ? mainR : rectH / 2;
-  if (round) {
-    const n = 24;
-    const at = (i: number): V3 => [x, mainR * 0.92 * Math.cos((2 * Math.PI * i) / n), mainR * 0.92 * Math.sin((2 * Math.PI * i) / n)];
-    for (let i = 0; i < n; i++) s.edge(at(i), at(i + 1), true);
+const valveLen = 1.1;
+/** A damper blade turned 20° from the end section's plane: close to the casing's isometric axes, yet visibly turned (ADR 0141). */
+const bladeTurn = (20 * Math.PI) / 180;
+const flapSwing = (35 * Math.PI) / 180;
+
+/**
+ * Damper or check valve (ADR 0141): a short see-through casing with the blade inside it.
+ * Drawn back to front: the casing's hidden edges, the blade and everything inside, then the casing walls over them
+ * (tinted, so the blade reads as behind the near wall), then what stands outside (spindle top, lever, the arrow's tip).
+ * Damper: one blade on a vertical spindle at mid-length, turned 20° open, with a T-bar lever on top along the blade.
+ * Check valve: a flap hinged at the top edge, swung 35° open with the air, and a flow arrow along the axis.
+ */
+function valve(s: Sketch, round: boolean, check: boolean) {
+  const x0 = valveLen / 2;
+  const [half, top] = round ? [mainR, mainR] : [rectW / 2, rectH / 2];
+  const casing = new Sketch();
+  straight(casing, round, false, valveLen);
+  const behind = casing.items.filter((i) => i.type === "edge" && i.hidden);
+  const front = casing.items.filter((i) => !(i.type === "edge" && i.hidden));
+  for (const i of front) if (i.type === "face") i.tone = "glass";
+  s.items.push(...behind);
+  // inside the casing
+  const u: V3 = [-Math.sin(bladeTurn), Math.cos(bladeTurn), 0];
+  if (check) {
+    const d: V3 = [Math.sin(flapSwing), 0, -Math.cos(flapSwing)];
+    // a round flap hangs from a chord a little below the top, so the hinge stays inside the bore
+    const hz = round ? top * 0.8 : top * 0.96;
+    const hinge: V3 = [x0 - 0.12, 0, hz];
+    if (round) s.face(ring(add(hinge, scale(d, mainR * 0.94)), [0, 1, 0], d, mainR * 0.94), "blade");
+    else {
+      const [w, l] = [half * 0.94, 2 * top * 0.94];
+      const a = add(hinge, [0, -w, 0]);
+      const b = add(hinge, [0, w, 0]);
+      s.face([a, b, add(b, scale(d, l)), add(a, scale(d, l))], "blade");
+    }
+    const hw = round ? mainR * 0.6 : half * 0.94;
+    s.rod([x0 - 0.12, -hw, hz], [x0 - 0.12, hw, hz]);
+    s.flow([0, 0, 0], [valveLen + 0.3, 0, 0]);
   } else {
-    const [w, h] = [rectW * 0.46, rectH * 0.46];
-    const q: V3[] = [[x, -w, -h], [x, w, -h], [x, w, h], [x, -w, h]];
-    q.forEach((a, i) => s.edge(a, q[(i + 1) % 4], true));
+    if (round) s.face(ring([x0, 0, 0], u, [0, 0, 1], mainR * 0.94), "blade");
+    else {
+      const [w, h] = [half * 0.94, top * 0.94];
+      s.face([add([x0, 0, -h], scale(u, -w)), add([x0, 0, -h], scale(u, w)), add([x0, 0, h], scale(u, w)), add([x0, 0, h], scale(u, -w))], "blade");
+    }
+    s.rod([x0, 0, -top], [x0, 0, top]);
   }
-  s.edge([x, 0, top], [x, 0, top + 0.16]);
+  // the casing walls in front
+  s.items.push(...front);
+  // outside the casing
+  if (check) {
+    // the arrow's tip again in full, where it leaves the casing
+    s.flow([valveLen, 0, 0], [valveLen + 0.3, 0, 0]);
+  } else {
+    damperHandle(s, [x0, 0, top], u);
+  }
+}
+
+/** The damper's handle: the spindle above the casing at `base` and a T-bar along the blade direction `u`. */
+function damperHandle(s: Sketch, base: V3, u: V3) {
+  const up = add(base, [0, 0, 0.2]);
+  s.rod(base, up);
+  s.rod(add(up, scale(u, -0.08)), add(up, scale(u, 0.32)));
 }
 
 function tap(s: Sketch, round: boolean) {
@@ -643,11 +702,11 @@ export interface IsoOptions {
 export function isoDrawing(kind: FittingKind, options: IsoOptions = {}): IsoDrawing {
   const { shape, roundMain, roundSmall = false } = sketchSpecs[kind];
   const s = new Sketch();
-  draw(s, shape, roundMain, roundSmall, options);
+  draw(s, shape, roundMain, roundSmall, options, kind === "roundCheckValve" || kind === "rectCheckValve");
   return frame(s);
 }
 
-function draw(s: Sketch, shape: SketchShape, roundMain: boolean, roundSmall: boolean, options: IsoOptions) {
+function draw(s: Sketch, shape: SketchShape, roundMain: boolean, roundSmall: boolean, options: IsoOptions, check: boolean) {
   switch (shape) {
     case "hood":
       hood(s, roundSmall, options.rim ?? false);
@@ -657,8 +716,7 @@ function draw(s: Sketch, shape: SketchShape, roundMain: boolean, roundSmall: boo
       straight(s, roundMain, shape === "cap");
       break;
     case "valve":
-      straight(s, roundMain, false);
-      valveBlade(s, roundMain);
+      valve(s, roundMain, check);
       break;
     case "box":
       box(s, options.ends ?? 2, options.openFace ?? false);
@@ -685,7 +743,7 @@ function draw(s: Sketch, shape: SketchShape, roundMain: boolean, roundSmall: boo
 function frame(s: Sketch): IsoDrawing {
   const pts: V2[] = s.items.flatMap((i) => {
     if (i.type === "face" || i.type === "axis" || i.type === "outline") return i.points;
-    if (i.type === "edge") return [i.a, i.b];
+    if (i.type === "edge" || i.type === "rod" || i.type === "flow") return [i.a, i.b];
     // a label is about 16 px tall and 12 px wide per letter, drawn from its baseline
     const w = i.label.length * 12;
     const x0 = i.type === "dim" && i.anchor === "end" ? i.at[0] - w : i.type === "dim" && i.anchor === "middle" ? i.at[0] - w / 2 : i.at[0];

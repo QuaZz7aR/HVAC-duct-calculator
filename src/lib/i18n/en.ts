@@ -181,6 +181,8 @@ export const en: Dictionary = {
       offset: `${sym.offset} — axis offset`,
       allowance: `${sym.allowance} — allowance at each end`,
       boxPlates: 'closed ends — a₁ × b₁ plates, open ends and face — light',
+      damperBlade: 'inside the casing — the blade on its spindle, the handle on top',
+      checkFlap: 'inside the casing — the hinged flap, the arrow shows the air direction',
       hoodBottom: `${sym.width} × ${sym.height} — open bottom of the hood`,
       hoodStubSides: `${sym.smallWidth} × ${sym.smallHeight} — stub on top`,
       hoodStubDiameter: `${sym.smallDiameter} — stub on top`,
