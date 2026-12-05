@@ -204,6 +204,8 @@ export const uk = {
       offset: `${sym.offset} — зміщення осі`,
       allowance: `${sym.allowance} — припуск на кожному кінці`,
       boxPlates: 'глухі торці — пластини a₁ × b₁, відкриті торці й грань — світлі',
+      damperBlade: 'усередині корпусу — лопатка на осі, зверху рукоятка',
+      checkFlap: 'усередині корпусу — заслінка на петлі, стрілка — напрямок повітря',
       hoodBottom: `${sym.width} × ${sym.height} — низ зонта, відкритий`,
       hoodStubSides: `${sym.smallWidth} × ${sym.smallHeight} — патрубок угорі`,
       hoodStubDiameter: `${sym.smallDiameter} — патрубок угорі`,

@@ -19,7 +19,7 @@ export const sketchSpecs: Record<FittingKind, SketchSpec> = {
   rectCap: { shape: "cap", roundMain: false },
   roundTap: { shape: "tap", roundMain: true },
   rectTap: { shape: "tap", roundMain: false },
-  // dampers and check valves: the casing with the blade (ADR 0122)
+  // dampers and check valves: the see-through casing with the blade or flap inside (ADRs 0122, 0141)
   roundDamper: { shape: "valve", roundMain: true },
   rectDamper: { shape: "valve", roundMain: false },
   roundCheckValve: { shape: "valve", roundMain: true },
@@ -92,8 +92,9 @@ export function isoLegend(kind: FittingKind, dict: Dictionary = uk, rim = false)
   switch (shape) {
     case "straight":
     case "cap":
-    case "valve":
       return [main, l.length];
+    case "valve":
+      return [main, l.length, kind === "roundCheckValve" || kind === "rectCheckValve" ? l.checkFlap : l.damperBlade];
     case "box":
       return [main, l.length, l.boxPlates];
     case "offset":

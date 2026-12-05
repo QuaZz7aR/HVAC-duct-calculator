@@ -155,6 +155,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0138](adr/0138-hood-allowance-at-the-stub-only.md) | A hood takes 1 allowance by default, at the stub; 2 adds the bottom; 1 is the stub perimeter, not the mean | 2026-12-03 | Accepted (beta) |
 | [0139](adr/0139-taps-built-into-an-adapter.md) | ПА: built-in taps (round / rect, l, n), each counted as Квр / Пвр with the ring, hole not subtracted, box thickness; read from the name on import | 2026-12-03 | Accepted (beta, `TODO(confirm)`) |
 | [0140](adr/0140-box-ends-and-open-face-as-selects.md) | ПА: closed ends and open face as selects; the sketch draws the end plates and the open face | 2026-12-03 | Accepted |
+| [0141](adr/0141-valve-sketch-blade-inside-a-see-through-casing.md) | Damper / check valve sketch: see-through casing, blade or hinged flap inside drawn behind the walls, lever / flow arrow | 2026-12-05 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
