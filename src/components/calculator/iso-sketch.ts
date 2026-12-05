@@ -321,14 +321,15 @@ function straight(s: Sketch, round: boolean, cap: boolean, len = 1.5) {
 }
 
 const valveLen = 1.1;
-const bladeTurn = (40 * Math.PI) / 180;
+/** A damper blade lies across the duct, in the plane of the end section, so it sits on the same isometric axes as the casing (ADR 0141). */
+const bladeTurn = 0;
 const flapSwing = (35 * Math.PI) / 180;
 
 /**
  * Damper or check valve (ADR 0141): a short see-through casing with the blade inside it.
  * Drawn back to front: the casing's hidden edges, the blade and everything inside, then the casing walls over them
  * (tinted, so the blade reads as behind the near wall), then what stands outside (spindle top, lever, the arrow's tip).
- * Damper: one blade on a vertical spindle at mid-length, turned 40° open, with a lever on top along the blade.
+ * Damper: one blade on a vertical spindle at mid-length, across the duct like the end section, with a lever on top along the blade.
  * Check valve: a flap hinged at the top edge, swung 35° open with the air, and a flow arrow along the axis.
  */
 function valve(s: Sketch, round: boolean, check: boolean) {
