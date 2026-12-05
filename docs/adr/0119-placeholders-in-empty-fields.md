@@ -1,6 +1,6 @@
 # 0119. Placeholders in empty optional fields; a clearer short-reducer message
 
-- Status: Accepted
+- Status: Accepted; the `reducer.tooShort` message is superseded by [0142](0142-short-reducer-is-a-warning.md) (a warning `reducer.short` instead of the error)
 - Date: 2026-11-27
 - Source: the engineer via the owner (2026-11-27): empty fields with nothing in them are better avoided; the owner typed «300(recomended)» into the reducer length and got «Введіть число»
 

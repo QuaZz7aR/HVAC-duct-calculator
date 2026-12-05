@@ -7,7 +7,6 @@ export const errorCodes = [
   'allowance.negative',
   'allowanceCount.invalid',
   'angle.outOfRange',
-  'reducer.tooShort',
   'reducer.noSizeChange',
   'flow.nonPositive',
   'coefficient.negative',

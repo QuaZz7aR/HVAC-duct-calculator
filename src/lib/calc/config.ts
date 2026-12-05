@@ -95,7 +95,7 @@ export interface CalcConfig {
   air: AirConfig;
   roughnessMm: number; // absolute roughness, steel
   reducerLengthMm: number; // default reducer length
-  reducerMinLengthMm: number; // validation floor, never a silent clamp
+  reducerMinLengthMm: number; // shorter reducers get a warning (ADR 0142), never an error or a silent clamp
   consumption: ConsumptionConfig;
   tap: TapConfig;
   /** Longest straight piece the shop makes, mm, form default only (ADR 0045); 0 = no split. Area never depends on it. */

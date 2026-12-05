@@ -17,7 +17,9 @@ export function issueMessage(issue: { code: FormIssueCode }, dict: Dictionary): 
 
 /** Warning text with the numbers filled in (decimal mark of the dictionary's language, as the UI shows them). */
 export function warningMessage(w: FittingWarning, dict: Dictionary): string {
-  // the value is rounded up so the text never says a number exceeds an identical one
-  const n = (x: number, up = false) => String((up ? Math.ceil(x * 100 - 1e-9) : Math.round(x * 100)) / 100).replace('.', dict.decimal);
-  return dict.warnings[w.code](n(w.value, true), n(w.limit));
+  // the value is rounded away from the limit, so the text never says a number exceeds (or falls short of) an identical one
+  const below = w.code === 'reducer.short';
+  const n = (x: number, dir: 'up' | 'down' | 'near' = 'near') =>
+    String((dir === 'up' ? Math.ceil(x * 100 - 1e-9) : dir === 'down' ? Math.floor(x * 100 + 1e-9) : Math.round(x * 100)) / 100).replace('.', dict.decimal);
+  return dict.warnings[w.code](n(w.value, below ? 'down' : 'up'), n(w.limit));
 }

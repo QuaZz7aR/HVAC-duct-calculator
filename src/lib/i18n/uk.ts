@@ -399,7 +399,6 @@ export const uk = {
     'allowance.negative': 'Не може бути від’ємним',
     'allowanceCount.invalid': 'Кількість припусків: 0, 1 або 2',
     'angle.outOfRange': 'Кут має бути більшим за 0° і не більшим за 180°',
-    'reducer.tooShort': 'Довжина переходу менша за 150 мм. Введіть 150 мм або більше (рекомендовано 300).',
     'reducer.noSizeChange': 'Розміри кінців переходу однакові',
     'flow.nonPositive': 'Витрата має бути більшою за нуль',
     'coefficient.negative': 'Не може бути від’ємним',
@@ -434,6 +433,8 @@ export const uk = {
       `Внутрішній радіус ${value} мм завеликий (більше ${limit} мм): деталь може вийти некоректною, перевірте радіус.`,
     'branch.larger': (value: string) =>
       `Переріз врізки більший за переріз магістралі (у ${value} раза): перевірте розміри, площа може вийти некоректною.`,
+    'reducer.short': (value: string, limit: string) =>
+      `Перехід коротший за ${limit} мм (${value} мм). Рекомендовано 300 мм.`,
   } satisfies Record<'title' | WarningCode, string | ((value: string, limit: string) => string)>,
   // explanations behind the «i» buttons and the «Довідка» dialog (ADR 0046)
   help: {

@@ -33,11 +33,10 @@ export function createSchemas(config: CalcConfig) {
     .gt(0, { error: 'angle.outOfRange', abort: true })
     .lte(180, { error: 'angle.outOfRange' });
 
-  // Reducer length is optional (default from config) but a typed value below the floor is an error, never clamped.
+  // Reducer length is optional (default from config); a typed value below the floor is a warning (`reducer.short`, ADR 0142), never clamped.
   const reducerLength = z
     .number({ error: typeError('size.notFinite') })
     .gt(0, { error: 'size.nonPositive', abort: true })
-    .gte(config.reducerMinLengthMm, { error: 'reducer.tooShort' })
     .default(config.reducerLengthMm);
 
   const obj = <T extends z.ZodRawShape>(shape: T) => z.strictObject(shape);

@@ -19,7 +19,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0002](adr/0002-reducer-geometry.md) | Reducer geometry: exact rect reducer, approximate rect-to-round | 2026-10-07 | Accepted; the rect-to-round part is superseded by [0035](adr/0035-rect-to-round-exact-layout.md) |
 | [0003](adr/0003-allowance-counted-twice-on-rect-elbows.md) | Allowance counted twice on rect elbows | 2026-10-07 | Accepted (deviation from the Excel, confirmed by the engineer) |
 | [0004](adr/0004-centerline-from-geometry-not-area.md) | Centerline length from geometry, not from area | 2026-10-07 | Accepted (deviation from the Excel, confirmed 2026-10-16) |
-| [0005](adr/0005-reducer-length-default-and-floor.md) | Reducer length: default 300 mm, floor 150 mm, no silent clamp | 2026-10-07 | Accepted |
+| [0005](adr/0005-reducer-length-default-and-floor.md) | Reducer length: default 300 mm, floor 150 mm, no silent clamp | 2026-10-07 | Superseded by 0142 in the floor part |
 | [0006](adr/0006-flexible-duct-roughness.md) | Flexible duct uses steel roughness | 2026-10-07 | Accepted |
 | [0007](adr/0007-engineer-thickness-table.md) | Engineer's thickness table, rect keyed by the larger side | 2026-10-08 | Superseded by [0025](adr/0025-dbn-thickness-table-by-default.md) as the default, and by [0041](adr/0041-engineer-table-by-equivalent-diameter-and-allowance-count.md) for the rect key (now the equivalent diameter). |
 | [0008](adr/0008-versioned-band-tables.md) | Lookup tables are versioned bands | 2026-10-08 | Accepted |
@@ -126,7 +126,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0116](adr/0116-open-face-of-a-box.md) | ПА: open face under a slot diffuser (`openFaces` 0 / 1), set by the import | 2026-11-26 | Accepted (beta) |
 | [0117](adr/0117-brick-red-accent.md) | «Акцент» choice: blue (default) or brick red; errors turn orange with the red accent | 2026-11-26 | Accepted |
 | [0118](adr/0118-saddle-on-a-round-main-and-no-partitions.md) | Saddle of a branch on a round main as an option (taps: main Ø, round-main tees/crosses: on/off); box partitions not counted by the form | 2026-11-27 | Accepted |
-| [0119](adr/0119-placeholders-in-empty-fields.md) | Placeholders in empty optional fields (reducer length «300 (рекомендовано)», tap main Ø «пласка стінка»); `reducer.tooShort` names 150 mm | 2026-11-27 | Accepted |
+| [0119](adr/0119-placeholders-in-empty-fields.md) | Placeholders in empty optional fields (reducer length «300 (рекомендовано)», tap main Ø «пласка стінка»); `reducer.tooShort` names 150 mm | 2026-11-27 | Accepted; `reducer.tooShort` removed by 0142 |
 | [0120](adr/0120-steel-type.md) | Steel type per row (galvanized default, stainless, black, pre-painted; advanced mode); metal list, sheet count and price per steel and thickness; same thickness table for all | 2026-11-27 | Accepted |
 | [0121](adr/0121-external-insulation-by-thickness.md) | Insulation is «Зовнішній утеплювач» + a typed thickness (0-200 mm), one list line per thickness; saved material codes migrate to their thickness | 2026-11-27 | Accepted |
 | [0124](adr/0124-cladding-over-insulation.md) | Cladding over the insulation of outdoor ducts (beta): per-row Так / Ні, area = outer surface of the insulation, one priced line | 2026-11-27 | Accepted (overlap `TODO(confirm)`) |
@@ -156,6 +156,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0139](adr/0139-taps-built-into-an-adapter.md) | ПА: built-in taps (round / rect, l, n), each counted as Квр / Пвр with the ring, hole not subtracted, box thickness; read from the name on import | 2026-12-03 | Accepted (beta, `TODO(confirm)`) |
 | [0140](adr/0140-box-ends-and-open-face-as-selects.md) | ПА: closed ends and open face as selects; the sketch draws the end plates and the open face | 2026-12-03 | Accepted |
 | [0141](adr/0141-valve-sketch-blade-inside-a-see-through-casing.md) | Damper / check valve sketch: see-through casing, blade or hinged flap inside drawn behind the walls, lever / flow arrow | 2026-12-05 | Accepted |
+| [0142](adr/0142-short-reducer-is-a-warning.md) | A reducer shorter than 150 mm is counted with a warning `reducer.short`, no longer an error | 2026-12-05 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
