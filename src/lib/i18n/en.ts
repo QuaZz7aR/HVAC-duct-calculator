@@ -376,7 +376,6 @@ export const en: Dictionary = {
     'allowance.negative': 'Cannot be negative',
     'allowanceCount.invalid': 'Number of allowances: 0, 1 or 2',
     'angle.outOfRange': 'The angle must be greater than 0° and not greater than 180°',
-    'reducer.tooShort': 'The reducer is shorter than 150 mm. Enter 150 mm or more (300 recommended).',
     'reducer.noSizeChange': 'Both ends of the reducer have the same size',
     'flow.nonPositive': 'Airflow must be greater than zero',
     'coefficient.negative': 'Cannot be negative',
@@ -410,6 +409,8 @@ export const en: Dictionary = {
       `Inner radius ${value} mm is too large (over ${limit} mm): the fitting may come out wrong, check the radius.`,
     'branch.larger': (value: string) =>
       `The branch cross-section is larger than the main duct (${value} times): check the sizes, the area may come out wrong.`,
+    'reducer.short': (value: string, limit: string) =>
+      `The reducer is shorter than ${limit} mm (${value} mm). 300 mm is recommended.`,
   },
   help: {
     info: 'Explanation',

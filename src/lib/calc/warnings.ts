@@ -3,7 +3,13 @@ import { branchLayout, isTeeCross } from './branch';
 import type { Fitting } from './types';
 
 /** Non-blocking advice about a valid fitting. Never changes a size and never stops the calculation. */
-export type WarningCode = 'aspect.high' | 'aspect.excessive' | 'size.overLimit' | 'elbow.radiusLarge' | 'branch.larger';
+export type WarningCode =
+  | 'aspect.high'
+  | 'aspect.excessive'
+  | 'size.overLimit'
+  | 'elbow.radiusLarge'
+  | 'branch.larger'
+  | 'reducer.short';
 
 export interface FittingWarning {
   code: WarningCode;
@@ -96,5 +102,13 @@ export function fittingWarnings(fitting: Fitting, config: CalcConfig): FittingWa
       out.push({ code: 'branch.larger', level: 'warning', value: b.branchArea / b.mainArea, limit: 1 });
     }
   }
+  // a reducer shorter than the minimum part length: still counted with the typed length (engineer, 2026-12-05, ADR 0142)
+  if (isReducer(fitting) && fitting.length < config.reducerMinLengthMm) {
+    out.push({ code: 'reducer.short', level: 'warning', value: fitting.length, limit: config.reducerMinLengthMm });
+  }
   return out;
+}
+
+function isReducer(f: Fitting): f is Extract<Fitting, { kind: 'roundReducer' | 'rectReducer' | 'rectToRoundReducer' }> {
+  return f.kind === 'roundReducer' || f.kind === 'rectReducer' || f.kind === 'rectToRoundReducer';
 }

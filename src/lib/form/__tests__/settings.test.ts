@@ -21,7 +21,7 @@ describe('buildConfig', () => {
     expect(issues).toEqual([]);
     expect(config.thickness).toBe(dbnThickness);
     expect(config.wasteFactor.default).toBe(1);
-    expect(config.order.marginPercent).toBe(20);
+    expect(config.order.marginPercent).toBe(10);
     expect(config.order.sheet).toEqual({ widthMm: 1250, heightMm: 2500 });
   });
 
@@ -39,7 +39,7 @@ describe('buildConfig', () => {
   it('an empty field is required and keeps the base value, never a silent 0', () => {
     const { config, issues } = buildConfig(text({ marginPercent: ' ' }));
     expect(issues).toEqual([{ code: 'field.required', path: ['marginPercent'] }]);
-    expect(config.order.marginPercent).toBe(20);
+    expect(config.order.marginPercent).toBe(10);
   });
 
   it('rejects an absurd percent that would overflow the areas', () => {
@@ -55,7 +55,7 @@ describe('buildConfig', () => {
       { code: 'size.notFinite', path: ['marginPercent'] },
     ]);
     expect(config.wasteFactor.default).toBe(1);
-    expect(config.order.marginPercent).toBe(20);
+    expect(config.order.marginPercent).toBe(10);
   });
 
   it('an unknown sheet key falls back to the default sheet', () => {
@@ -87,7 +87,8 @@ describe('calculate with the order settings', () => {
   });
 
   it('the sheet list carries order area and whole sheets per thickness', () => {
-    const calc = calculate([straight({ quantity: '10' })], air); // 10 x 0.471239 = 4.71239 m2 -> x1.2 = 5.6549 -> 2 sheets of 3.125
+    // the margin is pinned to 20 % (the default is 10 % since ADR 0143)
+    const calc = calculate([straight({ quantity: '10' })], air, { ...defaultConfig, order: { ...defaultConfig.order, marginPercent: 20 } }); // 10 x 0.471239 = 4.71239 m2 -> x1.2 = 5.6549 -> 2 sheets of 3.125
     const [line] = calc.sheetList;
     expect(line.thicknessMm).toBe(0.5);
     expect(line.area).toBeCloseTo(4.71238898, 6);

@@ -51,7 +51,7 @@ export function reportSheets(input: ReportInput, dict: Dictionary): XSheet[] {
     }
     const r = o.result, p = r.pieces;
     spec.push([
-      ...name, r.quantity, n(r.thicknessMm, 2), n(r.metalArea), n(r.metalAreaTotal), n(r.metalConsumption), n(r.metalConsumptionTotal),
+      ...name, n(r.quantity, 0), n(r.thicknessMm, 2), n(r.metalArea), n(r.metalAreaTotal), n(r.metalConsumption), n(r.metalConsumptionTotal),
       ...(insulated ? [r.insulation ? n(r.insulation.areaTotal) : null] : []),
       p ? dict.results.pieces(String(p.full), (p.pieceMm / 1000).toLocaleString(dict.locale), p.restMm > 0 ? (p.restMm / 1000).toLocaleString(dict.locale) : null).replace(/^[^:]*:\s*/, "") : null,
     ]);
@@ -65,7 +65,7 @@ export function reportSheets(input: ReportInput, dict: Dictionary): XSheet[] {
       const o = outcomes.get(e.id);
       const name = [null, e.name.trim() || dict.equipment.namePlaceholder(i + 1), `${e.length}×${e.width}×${e.height}`] as XCell[];
       if (!o?.ok) spec.push([...name, null, d.notCounted]);
-      else spec.push([...name, o.result.quantity, null, null, null, null, null, ...(insulated ? [o.result.insulation ? n(o.result.insulation.areaTotal) : null] : [])]);
+      else spec.push([...name, n(o.result.quantity, 0), null, null, null, null, null, ...(insulated ? [o.result.insulation ? n(o.result.insulation.areaTotal) : null] : [])]);
     });
   }
   const metalLines = pricing.metal.length, insLines = pricing.insulation.length;

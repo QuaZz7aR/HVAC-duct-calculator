@@ -64,6 +64,10 @@ Relayed by the owner, after the check against the engineer's three orders (2026-
 - **Taps** (5): "add the stub calculation to the tap", clarified the same day as "the ring around the stub", as in his tables: pi((d/2 + 50)^2 - d^2/4) for Квр. Added to the metal consumption ([ADR 0043](adr/0043-tap-ring-in-the-metal-consumption.md)); asked again, he said it is the actual metal area and rect taps need it too ([ADR 0044](adr/0044-tap-ring-in-the-actual-area.md)).
 - He expects many new options and suggests a "basic" and an "advanced" mode later.
 
+## Answers of 2026-12-05
+Relayed by the owner:
+- **Short parts**: the calculation of a part must not stop when its length is below 150 mm; show a warning, but count it. The only such floor was the reducer length; a shorter reducer is now counted with a warning. [ADR 0142](adr/0142-short-reducer-is-a-warning.md).
+
 ## Excel template bugs found (2026-10-16)
 Found while checking M27-M30 (reports `check-m27-m30-2026-10-16.md`, `recheck-m27-m30-2026-10-16.md`); the engineer asked to be told of fixes. A corrected copy is `template-fixed-m27-m30-2026-10-16.xlsx` (project files; original untouched).
 - **M27 (ПККр)** mixes units in one factor: `(490 mm*m + 78540 mm2) * 10^-5`. Correct: 0.4704 m2 (Excel 0.7903).

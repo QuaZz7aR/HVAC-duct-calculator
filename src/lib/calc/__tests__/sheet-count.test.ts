@@ -49,8 +49,8 @@ describe('orderList', () => {
     expect(lines[1].orderArea).toBeCloseTo(6, 12);
     expect(lines[1].sheets).toBe(2);
   });
-  it('the config default is 20 % and 1250 x 2500 among the offered sizes', () => {
-    expect(defaultConfig.order.marginPercent).toBe(20);
+  it('the config default is 10 % and 1250 x 2500 among the offered sizes', () => {
+    expect(defaultConfig.order.marginPercent).toBe(10);
     expect(defaultConfig.order.sheetSizes).toContainEqual(defaultConfig.order.sheet);
   });
 });

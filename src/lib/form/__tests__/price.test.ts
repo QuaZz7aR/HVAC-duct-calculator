@@ -9,7 +9,7 @@ const calc = {
       { thicknessMm: 0.5, area: 10 },
       { thicknessMm: 0.7, area: 5 },
     ],
-    defaultConfig.order, // 20 % margin
+    { ...defaultConfig.order, marginPercent: 20 }, // 20 % margin (pinned: the default is 10 % since ADR 0143)
   ),
   insulationList: [{ code: 'kf13', thicknessMm: 13, area: 4 }],
 };

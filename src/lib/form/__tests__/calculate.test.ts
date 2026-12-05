@@ -84,15 +84,18 @@ describe('calculate', () => {
     expect(r.ok).toBe(true);
   });
 
-  it('never clamps a reducer length below the floor', () => {
+  it('never clamps a reducer length below the floor: counted with a warning (ADR 0142)', () => {
     const row: FormRow = {
       ...newRow(1, 'roundReducer'),
       values: { ...initialValues('roundReducer'), diameter: '150', smallDiameter: '100', length: '100' },
       flow: '265',
     };
     const r = calculate([row], air).rows[0];
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.issues).toContainEqual({ code: 'reducer.tooShort', path: ['length'] });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.result.fitting).toMatchObject({ length: 100 });
+      expect(r.result.warnings.map((w) => w.code)).toContain('reducer.short');
+    }
   });
 
   it('reports air errors once and skips rows', () => {
