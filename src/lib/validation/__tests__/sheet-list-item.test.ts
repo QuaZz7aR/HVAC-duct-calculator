@@ -66,9 +66,9 @@ describe('sheet list', () => {
 });
 
 describe('createSchemas(config)', () => {
-  it('uses the config reducer floor inside list items', () => {
+  it('a reducer below the config floor is still a valid list item (a warning, ADR 0142)', () => {
     const { sheetListItem } = createSchemas({ ...defaultConfig, reducerMinLengthMm: 400 });
     const rr = { kind: 'roundReducer', diameter: 150, smallDiameter: 100, length: 300, allowance: 50 };
-    expect(issues(sheetListItem, { fitting: rr, quantity: 1 })).toEqual([{ code: 'reducer.tooShort', path: ['fitting', 'length'] }]);
+    expect(issues(sheetListItem, { fitting: rr, quantity: 1 })).toEqual([]);
   });
 });

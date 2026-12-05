@@ -53,9 +53,11 @@ describe('fitting rules', () => {
     expect(issues(fittingSchema, { ...elbow, angle: 181 })).toEqual([{ code: 'angle.outOfRange', path: ['angle'] }]);
     expect(validate(fittingSchema, { ...elbow, angle: 180 }).ok).toBe(true);
   });
-  it('reducer length below the floor is an error, never clamped', () => {
+  it('reducer length below the floor is valid and never clamped (a warning, ADR 0142)', () => {
     const below = defaultConfig.reducerMinLengthMm - 1;
-    expect(issues(fittingSchema, { ...rr, length: below })).toEqual([{ code: 'reducer.tooShort', path: ['length'] }]);
+    const r = validate(fittingSchema, { ...rr, length: below });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value).toMatchObject({ length: below });
     expect(validate(fittingSchema, { ...rr, length: defaultConfig.reducerMinLengthMm }).ok).toBe(true);
   });
   it('reducer length defaults to config', () => {
