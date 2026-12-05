@@ -3,7 +3,7 @@ import { useI18n } from "@/components/i18n";
 import { kindTitle } from "./format";
 import type { FormRow } from "@/lib/form/fields";
 import { parseNumber } from "@/lib/form/calculate";
-import { isoDrawing, type IsoOptions, type IsoTone } from "./iso-sketch";
+import { isoDrawing, type IsoOptions, type IsoTone, type ValveStyle } from "./iso-sketch";
 import { sketchSpecs } from "./sketch-spec";
 
 export type SketchView = "side" | "profile" | "iso";
@@ -168,6 +168,8 @@ const tones: Record<IsoTone, string> = {
   opening: "fill-zinc-200 stroke-zinc-500 dark:fill-zinc-700 dark:stroke-zinc-400",
   plate: "fill-zinc-400 stroke-zinc-600 dark:fill-zinc-500 dark:stroke-zinc-300",
   ghost: hidden,
+  glass: "fill-zinc-100/40 stroke-zinc-500 dark:fill-zinc-800/40 dark:stroke-zinc-400",
+  blade: "fill-zinc-400 stroke-zinc-700 dark:fill-zinc-500 dark:stroke-zinc-200",
 };
 
 /** Screen px per drawing unit of the isometric view. */
@@ -210,7 +212,18 @@ function Iso({ kind, label, thumb = false, options = {} }: { kind: FittingKind; 
           case "face":
             return <polygon key={k} points={pts(i.points)} className={tones[i.tone]} strokeWidth={i.stroke === false ? 0 : 1.6} strokeLinejoin="round" strokeDasharray={i.tone === "ghost" ? "5 4" : undefined} />;
           case "outline":
-            return <polyline key={k} points={pts(i.points)} fill="none" className="stroke-zinc-500 dark:stroke-zinc-400" strokeWidth={1.6} strokeLinejoin="round" />;
+            return <polyline key={k} points={pts(i.points)} fill="none" className={i.bold ? "stroke-zinc-800 dark:stroke-zinc-100" : "stroke-zinc-500 dark:stroke-zinc-400"} strokeWidth={i.bold ? 2.6 : 1.6} strokeLinejoin="round" />;
+          case "rod":
+            return <line key={k} x1={i.a[0]} y1={i.a[1]} x2={i.b[0]} y2={i.b[1]} className="stroke-zinc-800 dark:stroke-zinc-100" strokeWidth={3.2} strokeLinecap="round" />;
+          case "flow": {
+            const head = arrow(i.b, i.a).map(([x, y]) => [i.b[0] + (x - i.b[0]) * 1.8, i.b[1] + (y - i.b[1]) * 1.8] as [number, number]);
+            return (
+              <g key={k}>
+                <line x1={i.a[0]} y1={i.a[1]} x2={i.b[0]} y2={i.b[1]} className="stroke-zinc-700 dark:stroke-zinc-200" strokeWidth={1.6} />
+                <polygon points={pts(head)} className="fill-zinc-700 dark:fill-zinc-200" />
+              </g>
+            );
+          }
           case "edge":
             return <line key={k} x1={i.a[0]} y1={i.a[1]} x2={i.b[0]} y2={i.b[1]} className={i.hidden ? hidden : "stroke-zinc-500 dark:stroke-zinc-400"} strokeWidth={i.hidden ? 1.1 : 1.6} strokeDasharray={i.hidden ? "4 3" : undefined} />;
           case "axis":
@@ -271,5 +284,13 @@ export function sketchOptions(row: FormRow): IsoOptions {
     rim: hasRim(row),
     ends: ends === "0" ? 0 : ends === "1" ? 1 : 2,
     openFace: row.values.openFaces?.trim() === "1",
+    valveStyle: previewValveStyle(),
   };
+}
+
+/** `?valve=glass|cut|contour` on the preview picks the valve sketch while the owner chooses (ADR 0141). */
+function previewValveStyle(): ValveStyle | undefined {
+  if (typeof window === "undefined") return undefined;
+  const v = new URLSearchParams(window.location.search).get("valve");
+  return v === "glass" || v === "cut" || v === "contour" ? v : undefined;
 }
