@@ -233,9 +233,9 @@ export const defaultConfig: CalcConfig = {
     overlapPercent: 0,
   },
   order: {
-    // engineer (2026-10-19): the 20 % is "probably the margin for ordering metal"
-    // TODO(confirm): what the 20 % in his «Специфікація» (AJ30, E51) really is
-    marginPercent: 20,
+    // owner (2026-12-05): 10 % by default (ADR 0143); was 20 % from the engineer's «Специфікація» (AJ30, E51), "probably the margin for ordering metal"
+    // TODO(confirm): what the 20 % in his «Специфікація» really is
+    marginPercent: 10,
     // standard sheet sizes are a user choice (engineer, 2026-10-19: "google it and make it a parameter")
     // TODO(confirm): 1250 x 2500 is the common default; the list is not from a supplier
     sheet: { widthMm: 1250, heightMm: 2500 },

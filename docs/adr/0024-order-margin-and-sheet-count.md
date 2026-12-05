@@ -1,6 +1,6 @@
 # 0024. Order margin, sheet size and sheet count
 
-- Status: Accepted (values `TODO(confirm)`)
+- Status: Accepted (values `TODO(confirm)`); the default margin 20 % is superseded by [0143](0143-order-margin-default-10-percent.md) (10 %)
 - Date: 2026-10-19 (3.1, 3.2)
 - Source: engineer answers 3.1 and 3.2 of 2026-10-19 ([log](../engineer-answers.md#answers-of-2026-10-19-informal-the-engineer-is-unsure-on-several)); Ш13 of 2026-10-16; PR #20
 

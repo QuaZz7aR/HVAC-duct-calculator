@@ -38,7 +38,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0021](adr/0021-tees-and-crosses.md) | Tees and crosses | 2026-10-16 | Accepted |
 | [0022](adr/0022-seam-allowance-for-other-kinds.md) | User-set seam allowance for the non-elbow kinds | 2026-10-19 | Accepted |
 | [0023](adr/0023-reducer-friction-by-the-mean-diameter.md) | Reducer friction by the mean diameter | 2026-10-19 | Accepted; supersedes the friction part of [0018](adr/0018-reducer-zeta-at-the-mean-velocity.md) |
-| [0024](adr/0024-order-margin-and-sheet-count.md) | Order margin, sheet size and sheet count | 2026-10-19 | Accepted (values `TODO(confirm)`) |
+| [0024](adr/0024-order-margin-and-sheet-count.md) | Order margin, sheet size and sheet count | 2026-10-19 | Accepted (values `TODO(confirm)`); default margin 10 % since 0143 |
 | [0025](adr/0025-dbn-thickness-table-by-default.md) | ДБН thickness table by default | 2026-10-19 | Accepted; supersedes [0007](adr/0007-engineer-thickness-table.md) as the default |
 | [0026](adr/0026-branch-in-taps.md) | Branch-in taps (Квр, Пвр) | 2026-10-19 | Accepted (ring part superseded by [0043](adr/0043-tap-ring-in-the-metal-consumption.md)) |
 | [0027](adr/0027-pressure-losses-hidden-in-the-ui.md) | Pressure losses hidden in the UI | 2026-10-19 | Accepted (temporary, until the aerodynamics mode) |
@@ -157,6 +157,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0140](adr/0140-box-ends-and-open-face-as-selects.md) | ПА: closed ends and open face as selects; the sketch draws the end plates and the open face | 2026-12-03 | Accepted |
 | [0141](adr/0141-valve-sketch-blade-inside-a-see-through-casing.md) | Damper / check valve sketch: see-through casing, blade or hinged flap inside drawn behind the walls, lever / flow arrow | 2026-12-05 | Accepted |
 | [0142](adr/0142-short-reducer-is-a-warning.md) | A reducer shorter than 150 mm is counted with a warning `reducer.short`, no longer an error | 2026-12-05 | Accepted |
+| [0143](adr/0143-order-margin-default-10-percent.md) | Order margin 10 % by default (was 20 %) | 2026-12-05 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
@@ -172,7 +173,7 @@ Find them all with `grep -rn "TODO(confirm)" src`.
 | `calc/box-taps.ts`, `sheet-area.ts` / `tap-ring.ts` `rectBox` | Built-in taps of an adapter ([0139](adr/0139-taps-built-into-an-adapter.md)): the 50 mm ring counted, the hole in the box wall not subtracted, the taps at the box thickness, stub prefill 100 mm (`form/box-taps.ts`). The engineer's Kyiv figures seem not to add the taps, his template adds one stub without a ring. |
 | `form/equipment.ts` `newEquipment` | Equipment prefills 1500 x 800 x 600, two openings 400 x 300 (ADR 0126); the formula itself is settled (ADR 0137) |
 | `calc/config.ts` thickness | Default is the ДБН table (`dbnThickness`, engineer: "do it by ДБН", 2026-10-19). Open: sizes between the listed ones take the next larger listed size (our rule); fire-resistant ducts (>= 0.8 mm) are not modelled. `engineerThickness` (0.55 / 0.7 at 400 mm, confirmed 2026-10-16) is the selectable option; it keys rect by the equivalent diameter, as his template and orders (2026-11-16, [0041](adr/0041-engineer-table-by-equivalent-diameter-and-allowance-count.md)). His Пвр seems keyed by the width only: not followed, asked the owner. |
-| `calc/config.ts` order | Margin 20 % is "probably the margin for ordering metal" (engineer, unsure); the offered sheet sizes and the default 1250 x 2500 are not from a supplier. |
+| `calc/config.ts` order | Default margin is 10 % (owner, ADR 0143); the engineer's 20 % is "probably the margin for ordering metal" (engineer, unsure); the offered sheet sizes and the default 1250 x 2500 are not from a supplier. |
 | `calc/config.ts` wasteFactor | Factors 1.15 / 1.2 / 1.1 and their thresholds came from websites. Decided: elbows only, no normative source (Ш4); what they cover stays unconfirmed. Other kinds: `default` = the user's seam allowance (0 by default). Rect is keyed by equivalent diameter, thickness by larger side. |
 | `calc/sheet-area.ts` | Cap centerline is 0. Reducer centerline is the axial length (no fixture covers it). Rect elbow `innerRadius` is inner (confirmed 2026-10-16). |
 | `calc/thickness.ts` `thicknessSize` | Reducers are sized by the larger side over both ends, rect-to-round by its rect end (Excel convention); unconfirmed against handbooks. |
