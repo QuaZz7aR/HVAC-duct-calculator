@@ -321,15 +321,15 @@ function straight(s: Sketch, round: boolean, cap: boolean, len = 1.5) {
 }
 
 const valveLen = 1.1;
-/** A damper blade lies across the duct, in the plane of the end section, so it sits on the same isometric axes as the casing (ADR 0141). */
-const bladeTurn = 0;
+/** A damper blade turned 20° from the end section's plane: close to the casing's isometric axes, yet visibly turned (ADR 0141). */
+const bladeTurn = (20 * Math.PI) / 180;
 const flapSwing = (35 * Math.PI) / 180;
 
 /**
  * Damper or check valve (ADR 0141): a short see-through casing with the blade inside it.
  * Drawn back to front: the casing's hidden edges, the blade and everything inside, then the casing walls over them
  * (tinted, so the blade reads as behind the near wall), then what stands outside (spindle top, lever, the arrow's tip).
- * Damper: one blade on a vertical spindle at mid-length, across the duct like the end section, with a lever on top along the blade.
+ * Damper: one blade on a vertical spindle at mid-length, turned 20° open, with a T-bar lever on top along the blade.
  * Check valve: a flap hinged at the top edge, swung 35° open with the air, and a flow arrow along the axis.
  */
 function valve(s: Sketch, round: boolean, check: boolean) {
@@ -373,10 +373,15 @@ function valve(s: Sketch, round: boolean, check: boolean) {
     // the arrow's tip again in full, where it leaves the casing
     s.flow([valveLen, 0, 0], [valveLen + 0.3, 0, 0]);
   } else {
-    const up: V3 = [x0, 0, top + 0.2];
-    s.rod([x0, 0, top], up);
-    s.rod(add(up, scale(u, -0.08)), add(up, scale(u, 0.32)));
+    damperHandle(s, [x0, 0, top], u);
   }
+}
+
+/** The damper's handle: the spindle above the casing at `base` and a T-bar along the blade direction `u`. */
+function damperHandle(s: Sketch, base: V3, u: V3) {
+  const up = add(base, [0, 0, 0.2]);
+  s.rod(base, up);
+  s.rod(add(up, scale(u, -0.08)), add(up, scale(u, 0.32)));
 }
 
 function tap(s: Sketch, round: boolean) {
