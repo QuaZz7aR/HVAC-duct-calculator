@@ -158,6 +158,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0141](adr/0141-valve-sketch-blade-inside-a-see-through-casing.md) | Damper / check valve sketch: see-through casing, blade or hinged flap inside drawn behind the walls, lever / flow arrow | 2026-12-05 | Accepted |
 | [0142](adr/0142-short-reducer-is-a-warning.md) | A reducer shorter than 150 mm is counted with a warning `reducer.short`, no longer an error | 2026-12-05 | Accepted |
 | [0143](adr/0143-order-margin-default-10-percent.md) | Order margin 10 % by default (was 20 %) | 2026-12-05 | Accepted |
+| [0144](adr/0144-export-spec-like-the-kyiv-table.md) | Excel export: first sheet «Специфікація» like the Kyiv spec (systems, sums straight / fittings, formulas, borders); the old one is «Детально» | 2026-12-06 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
@@ -211,7 +212,7 @@ Find them all with `grep -rn "TODO(confirm)" src`.
 - Share the equivalent-diameter helper between `aero.ts` (m) and `waste-factor.ts` (mm).
 - Import ([0061](adr/0061-import-from-excel.md), [0096](adr/0096-import-from-pdf.md)): scanned PDF (needs OCR), encrypted PDF, sheets other than the first, old .xls, insulation / thickness columns.
 - Sheet count has no nesting or offcut model (a plain ceil of area over sheet area); a cutting plan would need part shapes.
-- Next features (engineer's order, 2026-10-16): insulation (beta done, [0037](adr/0037-insulation-area-beta.md)), price (done as UAH per m² per thickness and material, [0038](adr/0038-price-per-square-metre.md); a price per fitting or per sheet, labour and a price list are deferred), then aerodynamics as a separate mode. XLSX export is in with our own layout ([0102](adr/0102-export-to-excel-and-print.md)); matching the engineer's layout waits for his reference files; project / customer name fields in the export are deferred.
+- Next features (engineer's order, 2026-10-16): insulation (beta done, [0037](adr/0037-insulation-area-beta.md)), price (done as UAH per m² per thickness and material, [0038](adr/0038-price-per-square-metre.md); a price per fitting or per sheet, labour and a price list are deferred), then aerodynamics as a separate mode. XLSX export is in ([0102](adr/0102-export-to-excel-and-print.md)); its first sheet follows the Kyiv spec since [0144](adr/0144-export-spec-like-the-kyiv-table.md); project / customer name fields and the Kyiv «Вентиляція / Кондиціонування» category rows are deferred.
 - A user-defined (custom) thickness table, which the engineer mentioned as a possible later step.
 - Fire-resistant ducts (thickness at least 0.8 mm, ДБН п. 7.11.5) are not a mode.
 - Fix the Excel template (M9/M10/M12/M27-M30 on both sheets) and tell the engineer; a copy is ready.

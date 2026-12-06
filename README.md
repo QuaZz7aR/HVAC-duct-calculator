@@ -24,7 +24,7 @@ The interface is in Ukrainian by default, with an English version: the УКР / 
 - **Numbering by systems.** One button gives the positions «system-number» (ПВ1-1, ПВ1-2): to the empty ones only or to all again, with a preview first.
 - **Light or dark theme, blue or brick-red accent.** Remembered in the browser.
 - **Help with video.** «Як користуватися» beside the title (a round «?» on a phone) walks through eight steps, nine on a phone, each with a short clip of the real interface.
-- **Export.** Download the results as an Excel file (specification with totals, metal list by thickness, insulation list) or print them / save as PDF.
+- **Export.** Download the results as an Excel file (a specification by system with sums and live formulas, laid out like a real apartment order; the detailed results, metal list by thickness, insulation list) or print them / save as PDF.
 - **Saved in your browser.** The list, its order and positions, the settings and the prices are kept in this browser between visits (nothing is sent anywhere); «Delete all» starts over.
 - **Suggestions.** «Suggest an idea» beside the how-to button at the top of the page sends a short note to the author by e-mail (only what you type there is sent).
 - **Simple and advanced mode.** The simple mode (default) shows only sizes, quantity and the metal figures; the advanced mode adds the calculation settings, allowances, insulation and cladding, steel type, equipment and prices. The choice is remembered in the browser; hidden values still count.
