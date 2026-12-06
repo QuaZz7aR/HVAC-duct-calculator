@@ -241,7 +241,7 @@ select:disabled {
   transition: box-shadow 0.6s ease-out, background-color 0.6s ease-out;
 }
 
-/* print / PDF (ADR 0102): only the results, totals and lists, light colours on any theme, no scroll boxes */
+/* print / PDF: since ADR 0145 the page itself is `print-hide` and `.print-sheets` prints; the rules below keep the page light if a part of it is ever printed */
 @media print {
   html,
   body {
@@ -285,4 +285,36 @@ select:disabled {
 }
 .print-only {
   display: none;
+}
+/* print / PDF = the Excel sheets as tables (ADR 0145) */
+@page {
+  size: landscape;
+  margin: 10mm;
+}
+@media print {
+  .print-sheets {
+    color: #000;
+    background: #fff;
+    font-family: Calibri, Carlito, Arial, sans-serif;
+    font-size: 9pt;
+  }
+  .print-sheets .xsheet + .xsheet {
+    break-before: page;
+  }
+  .print-sheets table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .print-sheets th,
+  .print-sheets td {
+    padding: 2px 4px;
+    vertical-align: middle;
+    text-align: left;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+  .print-sheets thead {
+    display: table-header-group;
+  }
 }

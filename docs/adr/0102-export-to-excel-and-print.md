@@ -1,6 +1,6 @@
 # 0102. Export: Excel file and print / PDF
 
-Status: Accepted
+Status: Accepted; the print part superseded by 0145
 Date: 2026-11-24
 Source: Nikita, 2026-11-24: export the result after saving the project (ADR 0101), so the spec can go to a customer or the shop.
 

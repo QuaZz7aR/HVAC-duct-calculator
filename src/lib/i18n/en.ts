@@ -55,7 +55,7 @@ export const en: Dictionary = {
     xlsx: 'Download Excel',
     print: 'Print / PDF',
     xlsxInfo: 'An .xlsx file: the specification by system with sums (the usual table for a supplier), the detailed results, the metal list by thickness and the insulation list. Made in the browser, nothing is sent anywhere.',
-    printInfo: 'Opens the print dialog with the results, totals and lists only. Pick «Save as PDF» as the printer to get a PDF.',
+    printInfo: 'Opens the print dialog with the same tables as the Excel file: the specification by system, the metal list, the insulation. Pick «Save as PDF» as the printer to get a PDF.',
     fileName: 'duct-calculation',
     sheets: { spec: 'Specification', detail: 'Details', metal: 'Metal', insulation: 'Insulation' },
     position: 'Pos.',
