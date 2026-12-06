@@ -1,62 +1,128 @@
 /**
- * A minimal .xlsx writer (ADR 0102): sheets of text and number cells, a bold style, fixed number formats and column
- * widths. No dependency: the parts are plain XML packed into a ZIP with stored (uncompressed) entries.
+ * A minimal .xlsx writer (ADR 0102): sheets of text and number cells, fonts, borders, fills, alignment, formulas with
+ * their computed value, merged cells, column widths and a print setup (ADR 0144). No dependency: the parts are plain XML
+ * packed into a ZIP with stored (uncompressed) entries.
  */
 
-/** A cell: text, a number (shown with `digits` decimals) or empty. */
-export type XCell = string | number | null | { value: string | number; bold?: boolean; digits?: number };
+/** How a cell looks. Every field is optional; an empty style is the plain cell. */
+export interface XStyle {
+  bold?: boolean;
+  italic?: boolean;
+  digits?: number; // number format with 0..3 decimals (numbers only)
+  align?: 'left' | 'center' | 'right';
+  wrap?: boolean;
+  border?: 'thin' | 'medium'; // all four sides
+  fill?: boolean; // light grey background
+}
+/**
+ * A cell: text, a number (shown with `digits` decimals) or empty. `formula` (without «=») is written with `value` as its
+ * computed result, so the file shows the numbers before Excel recalculates. A styled cell may have an empty `value`.
+ */
+export type XCell = string | number | null | ({ value: string | number | null; formula?: string } & XStyle);
 export interface XSheet {
   name: string;
   rows: XCell[][];
   widths?: number[]; // column widths in characters
+  merges?: string[]; // merged ranges, «A1:J1»
+  heights?: Record<number, number>; // row heights in points by 0-based row index
+  freezeRows?: number; // rows kept on screen at the top
+  landscape?: boolean; // print landscape, fit to the page width
 }
-
-// style ids in styles.xml: 0 plain, 1 bold, then numbers with 0..3 decimals (plain, bold)
-const numStyle = (digits: number, bold: boolean) => 2 + Math.min(3, Math.max(0, digits)) * 2 + (bold ? 1 : 0);
 
 const esc = (s: string) =>
   s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
     // characters XML 1.0 does not allow
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
 
-function colName(i: number): string {
+export function colName(i: number): string {
   let s = '';
   for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
   return s;
 }
 
-function cellXml(c: XCell, ref: string): string {
-  if (c === null || c === '') return '';
-  const o = typeof c === 'object' ? c : { value: c };
-  if (typeof o.value === 'number') {
-    if (!Number.isFinite(o.value)) return '';
-    return `<c r="${ref}" s="${numStyle(o.digits ?? 3, !!o.bold)}"><v>${o.value}</v></c>`;
+/** The cell styles of a workbook: each distinct look gets one `cellXfs` id; 0 is the plain cell, 1 the bold one. */
+class Styles {
+  private keys = new Map<string, number>();
+  readonly list: XStyle[] = [];
+  constructor() {
+    this.id({});
+    this.id({ bold: true });
   }
-  const s = o.bold ? ' s="1"' : '';
-  return `<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${esc(o.value)}</t></is></c>`;
+  id(s: XStyle): number {
+    const norm: XStyle = { bold: s.bold || undefined, italic: s.italic || undefined, digits: s.digits, align: s.align, wrap: s.wrap || undefined, border: s.border, fill: s.fill || undefined };
+    const key = JSON.stringify(norm);
+    let id = this.keys.get(key);
+    if (id === undefined) {
+      id = this.list.length;
+      this.list.push(norm);
+      this.keys.set(key, id);
+    }
+    return id;
+  }
 }
 
-function sheetXml(sheet: XSheet): string {
+function cellXml(c: XCell, ref: string, styles: Styles): string {
+  if (c === null || c === '') return '';
+  const o = typeof c === 'object' ? c : { value: c };
+  const v = o.value;
+  // a number without `digits` shows 3 decimals, as before
+  const s = styles.id({ ...o, digits: typeof v === 'number' ? (o.digits ?? 3) : undefined });
+  const sa = s ? ` s="${s}"` : '';
+  const f = o.formula ? `<f>${esc(o.formula)}</f>` : '';
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) return f || s ? `<c r="${ref}"${sa}>${f}</c>` : '';
+    return `<c r="${ref}"${sa}>${f}<v>${v}</v></c>`;
+  }
+  if (v === null || v === '') return f || s ? `<c r="${ref}"${sa}>${f}</c>` : '';
+  if (f) return `<c r="${ref}"${sa} t="str">${f}<v>${esc(v)}</v></c>`;
+  return `<c r="${ref}" t="inlineStr"${sa}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+}
+
+function sheetXml(sheet: XSheet, styles: Styles): string {
+  const pr = sheet.landscape ? '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>' : '';
+  const freeze = sheet.freezeRows
+    ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${sheet.freezeRows}" topLeftCell="A${sheet.freezeRows + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+    : '';
   const cols = sheet.widths?.length
     ? `<cols>${sheet.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`
     : '';
   const rows = sheet.rows
-    .map((r, i) => `<row r="${i + 1}">${r.map((c, j) => cellXml(c, `${colName(j)}${i + 1}`)).join('')}</row>`)
+    .map((r, i) => {
+      const h = sheet.heights?.[i];
+      return `<row r="${i + 1}"${h ? ` ht="${h}" customHeight="1"` : ''}>${r.map((c, j) => cellXml(c, `${colName(j)}${i + 1}`, styles)).join('')}</row>`;
+    })
     .join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${rows}</sheetData></worksheet>`;
+  const merges = sheet.merges?.length ? `<mergeCells count="${sheet.merges.length}">${sheet.merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
+  const print = sheet.landscape
+    ? '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>'
+    : '';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pr}${freeze}${cols}<sheetData>${rows}</sheetData>${merges}${print}</worksheet>`;
 }
 
 const formats = ['0', '0.0', '0.00', '0.000'];
-const stylesXml =
-  '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-  `<numFmts count="4">${formats.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${f}"/>`).join('')}</numFmts>` +
-  '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
-  '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
-  '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
-  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-  `<cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>${formats
-    .map((_, i) => [0, 1].map((b) => `<xf numFmtId="${164 + i}" fontId="${b}" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"${b ? ' applyFont="1"' : ''}/>`).join(''))
-    .join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const fonts = [{}, { b: 1 }, { i: 1 }, { b: 1, i: 1 }] as const;
+const fontId = (st: XStyle) => (st.bold ? 1 : 0) + (st.italic ? 2 : 0);
+
+function stylesXml(styles: Styles): string {
+  const xf = (st: XStyle) => {
+    const num = st.digits === undefined ? 0 : 164 + Math.min(3, Math.max(0, st.digits));
+    const font = fontId(st), fill = st.fill ? 2 : 0, border = st.border === 'thin' ? 1 : st.border === 'medium' ? 2 : 0;
+    const align = st.align || st.wrap ? `<alignment${st.align ? ` horizontal="${st.align}"` : ''} vertical="center"${st.wrap ? ' wrapText="1"' : ''}/>` : '';
+    const apply = `${num ? ' applyNumberFormat="1"' : ''}${font ? ' applyFont="1"' : ''}${fill ? ' applyFill="1"' : ''}${border ? ' applyBorder="1"' : ''}${align ? ' applyAlignment="1"' : ''}`;
+    return `<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0"${apply}${align ? `>${align}</xf>` : '/>'}`;
+  };
+  const side = (w: string) => ['left', 'right', 'top', 'bottom'].map((s) => `<${s} style="${w}"><color auto="1"/></${s}>`).join('') + '<diagonal/>';
+  return (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    `<numFmts count="4">${formats.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${f}"/>`).join('')}</numFmts>` +
+    `<fonts count="${fonts.length}">${fonts.map((f) => `<font>${'b' in f ? '<b/>' : ''}${'i' in f ? '<i/>' : ''}<sz val="11"/><name val="Calibri"/></font>`).join('')}</fonts>` +
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+    `<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side('thin')}</border><border>${side('medium')}</border></borders>` +
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+    `<cellXfs count="${styles.list.length}">${styles.list.map(xf).join('')}</cellXfs>` +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+  );
+}
 
 /** Sheet names: at most 31 characters, none of []:*?/\ , unique. */
 function sheetNames(sheets: XSheet[]): string[] {
@@ -72,6 +138,9 @@ function sheetNames(sheets: XSheet[]): string[] {
 /** The workbook parts by path. */
 export function workbookParts(sheets: XSheet[]): Record<string, string> {
   const names = sheetNames(sheets);
+  const styles = new Styles();
+  // the sheets first: they register the styles that styles.xml then lists
+  const sheetParts = sheets.map((s) => sheetXml(s, styles));
   const parts: Record<string, string> = {
     '[Content_Types].xml':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
@@ -82,14 +151,14 @@ export function workbookParts(sheets: XSheet[]): Record<string, string> {
     'xl/workbook.xml':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' +
       names.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') +
-      '</sheets></workbook>',
+      '</sheets><calcPr calcId="0" fullCalcOnLoad="1"/></workbook>',
     'xl/_rels/workbook.xml.rels':
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
       sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') +
       `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-    'xl/styles.xml': stylesXml,
+    'xl/styles.xml': stylesXml(styles),
   };
-  sheets.forEach((s, i) => (parts[`xl/worksheets/sheet${i + 1}.xml`] = sheetXml(s)));
+  sheetParts.forEach((x, i) => (parts[`xl/worksheets/sheet${i + 1}.xml`] = x));
   return parts;
 }
 
