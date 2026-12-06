@@ -7,12 +7,13 @@ import { useI18n } from "@/components/i18n";
 import { writeXlsx } from "@/lib/export/xlsx-writer";
 import type { ReportInput } from "./export-report";
 import { exportSheets } from "./export-spec";
+import { printPdf } from "./PrintSheets";
 import { Info } from "./Info";
 import { buttonClass, railItemClass } from "./styles";
 
 export type ExportProps = Omit<ReportInput, "date">;
 
-/** «Завантажити Excel» and «Друк / PDF» (ADR 0102): the file is made in the browser, the print shows the results only. */
+/** «Завантажити Excel» and «Друк / PDF» (ADR 0102): the file is made in the browser, the print / PDF shows the same sheets (ADR 0145). */
 export function ExportBar({ variant = "bar", ...props }: ExportProps & { variant?: "bar" | "rail" | "toolbar" }) {
   const { dict } = useI18n();
   const d = dict.export;
@@ -35,7 +36,7 @@ export function ExportBar({ variant = "bar", ...props }: ExportProps & { variant
     return (
       <>
         <button type="button" className={`${buttonClass} shrink-0`} onClick={download} disabled={empty}>{d.menuXlsx}</button>
-        <button type="button" className={`${buttonClass} shrink-0`} onClick={() => window.print()} disabled={empty}>{d.menuPdf}</button>
+        <button type="button" className={`${buttonClass} shrink-0`} onClick={() => printPdf()} disabled={empty}>{d.menuPdf}</button>
       </>
     );
   }
@@ -46,7 +47,7 @@ export function ExportBar({ variant = "bar", ...props }: ExportProps & { variant
         <Info text={d.xlsxInfo} />
       </span>
       <span className="inline-flex items-center gap-1">
-        <button type="button" className={buttonClass} onClick={() => window.print()} disabled={empty}>{d.menuPdf}</button>
+        <button type="button" className={buttonClass} onClick={() => printPdf()} disabled={empty}>{d.menuPdf}</button>
         <Info text={d.printInfo} />
       </span>
     </div>
@@ -80,7 +81,7 @@ function ExportRailItem({ empty, onXlsx }: { empty: boolean; onXlsx: () => void 
           <button type="button" className={item} disabled={empty} onClick={() => { onXlsx(); setOpen(false); }}>
             <span>{d.xlsx}</span><span className="text-xs text-muted">{d.xlsxInfo}</span>
           </button>
-          <button type="button" className={item} disabled={empty} onClick={() => { setOpen(false); window.print(); }}>
+          <button type="button" className={item} disabled={empty} onClick={() => { setOpen(false); printPdf(); }}>
             <span>{d.print}</span><span className="text-xs text-muted">{d.printInfo}</span>
           </button>
         </div>

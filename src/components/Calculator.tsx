@@ -11,6 +11,7 @@ import { LangSwitch } from "./calculator/LangSwitch";
 import { HelpButton } from "./calculator/HelpDialog";
 import { PhoneMenu } from "./calculator/PhoneMenu";
 import { ExportBar } from "./calculator/ExportBar";
+import { PrintSheets } from "./calculator/PrintSheets";
 import { ImportButton } from "./calculator/ImportDialog";
 import { ClearAll, FittingList } from "./calculator/FittingList";
 import { NumberSystems } from "./calculator/NumberSystems";
@@ -49,7 +50,10 @@ function CalculatorPage({ feedback }: { feedback: boolean }) {
   const [twoColumns, setTwoColumns] = useState(false);
 
   return (
-    <div className="print-block mx-auto w-full max-w-[120rem] flex-1 gap-6 px-4 py-8 print:p-0 xl:px-8 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)]">
+    <>
+    {/* print / PDF: the Excel sheets as tables (ADR 0145); the page itself is not printed */}
+    <PrintSheets {...exportProps} />
+    <div className="print-hide mx-auto w-full max-w-[120rem] flex-1 gap-6 px-4 py-8 print:p-0 xl:px-8 lg:grid lg:grid-cols-[8.5rem_minmax(0,1fr)]">
       <div className="print-hide contents"><KindRail count={countOf} onAdd={addRow} onImport={importRows} exportItems={<ExportBar variant="rail" {...exportProps} />} /></div>
       <main className="min-w-0 space-y-6">
         {/* title, then one toolbar left under it (ADR 0083): mode on its own row on a phone, the other buttons in a second row */}
@@ -129,5 +133,6 @@ function CalculatorPage({ feedback }: { feedback: boolean }) {
       </main>
       <div className="print-hide contents"><PhoneActions view={view} hasRows={rows.length > 0} count={countOf} onAdd={addRow} /></div>
     </div>
+    </>
   );
 }

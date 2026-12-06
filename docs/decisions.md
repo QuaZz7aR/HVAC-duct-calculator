@@ -109,7 +109,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0092](adr/0092-manual-theme-switch.md) | Manual theme switch (system / light / dark) on `<html data-theme>` | 2026-11-23 | Accepted |
 | [0093](adr/0093-softer-light-theme.md) | Softer light theme: grey-blue page and cards, no pure white | 2026-11-23 | Accepted |
 | [0094](adr/0094-subscript-size-indices.md) | Size indices d₁, a₂ as `<sub>` in HTML, system sans in the SVG sketch | 2026-11-24 | Accepted |
-| [0102](adr/0102-export-to-excel-and-print.md) | Export: own .xlsx writer (specification, metal, insulation sheets) and print / PDF via print styles | 2026-11-24 | Accepted |
+| [0102](adr/0102-export-to-excel-and-print.md) | Export: own .xlsx writer (specification, metal, insulation sheets) and print / PDF via print styles | 2026-11-24 | Accepted; print part superseded by [0145](adr/0145-pdf-prints-the-excel-sheets.md) |
 | [0103](adr/0103-export-beside-the-import.md) | Export also in the rail («Експорт» list after the import) and the phone header toolbar | 2026-11-24 | Accepted |
 | [0104](adr/0104-compact-side-rail.md) | Compact side rail; «Нагору» is a floating button at the bottom right on desktop | 2026-11-25 | Accepted |
 | [0105](adr/0105-help-clips-load-on-scroll.md) | «Довідка» clips load only when scrolled near; phone recordings below lg | 2026-11-25 | Accepted |
@@ -159,6 +159,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0142](adr/0142-short-reducer-is-a-warning.md) | A reducer shorter than 150 mm is counted with a warning `reducer.short`, no longer an error | 2026-12-05 | Accepted |
 | [0143](adr/0143-order-margin-default-10-percent.md) | Order margin 10 % by default (was 20 %) | 2026-12-05 | Accepted |
 | [0144](adr/0144-export-spec-like-the-kyiv-table.md) | Excel export: first sheet «Специфікація» like the Kyiv spec (systems, sums straight / fittings, formulas, borders); the old one is «Детально» | 2026-12-06 | Accepted |
+| [0145](adr/0145-pdf-prints-the-excel-sheets.md) | Print / PDF shows the Excel sheets (spec, metal, insulation) as tables with the same look, not the page | 2026-12-06 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.

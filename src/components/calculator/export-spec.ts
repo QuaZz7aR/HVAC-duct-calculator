@@ -242,3 +242,11 @@ export function exportSheets(input: ReportInput, dict: Dictionary): XSheet[] {
   const [detail, ...rest] = reportSheets(input, dict);
   return [specSheet(input, dict), { ...detail, name: dict.export.sheets.detail }, ...rest];
 }
+
+/** The sheets of the print / PDF (ADR 0145): those of the Excel file except «Детально», which repeats the spec in detail. */
+export function printSheets(input: ReportInput, dict: Dictionary): XSheet[] {
+  const [spec, , ...rest] = exportSheets(input, dict);
+  // the note pointing to «Детально» has no sheet to point to in the PDF
+  const rows = spec.rows.filter((r) => !r.some((c) => c && typeof c === 'object' && c.value === dict.export.spec.detailNote));
+  return [{ ...spec, rows }, ...rest];
+}
