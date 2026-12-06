@@ -5,7 +5,8 @@ import { useDismiss } from "./useDismiss";
 
 import { useI18n } from "@/components/i18n";
 import { writeXlsx } from "@/lib/export/xlsx-writer";
-import { reportSheets, type ReportInput } from "./export-report";
+import type { ReportInput } from "./export-report";
+import { exportSheets } from "./export-spec";
 import { Info } from "./Info";
 import { buttonClass, railItemClass } from "./styles";
 
@@ -17,7 +18,7 @@ export function ExportBar({ variant = "bar", ...props }: ExportProps & { variant
   const d = dict.export;
   const download = () => {
     const now = new Date();
-    const bytes = writeXlsx(reportSheets({ ...props, date: now }, dict));
+    const bytes = writeXlsx(exportSheets({ ...props, date: now }, dict));
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     const a = document.createElement("a");
     a.href = url;
