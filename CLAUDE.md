@@ -19,7 +19,7 @@ Before changing code in a folder, read that folder's `CLAUDE.md` (code map). Bef
 - `docs/decisions.md` - ADR index, known deviations from the Excel, `TODO(confirm)` register, deferred work.
 - `docs/adr/NNNN-*.md` - one decision per file. `docs/engineer-answers.md` - the engineer's answers and the Excel template bugs.
 - `scripts/` - CI protected-files check and the agent hooks' logic (`agent-hooks.mjs`, ADR 0147), README screenshots (`readme-shots.cjs`), help clips (`record-help.cjs`).
-- Skills: `.claude/skills/adr` (record a decision), `.claude/skills/owner-patch` (hand a fixture / test change to the owner).
+- Skills: `.claude/skills/adr` (record a decision), `.claude/skills/owner-patch` (hand a fixture / test change to the owner), `.claude/skills/readme-shots` (retake the README screenshots), `.claude/skills/new-fitting-kind` (checklist of a new fitting kind). Subagent: `.claude/agents/calc-reviewer.md` (read-only domain review of a core change, ADR 0148).
 
 ## Status
 Areas, insulation (beta), price, sheet list and count, import (xlsx / csv / pdf), export (xlsx / print), project in `localStorage`, simple / advanced mode, themes are done; details in `docs/features.md`.
@@ -93,8 +93,8 @@ Every `TODO(confirm)` in the code is listed in the register in `docs/decisions.m
 ## Workflow
 - `main` is protected: a PR is required (0 approvals), status check `check` must pass, no force push. Never commit to `main`; work on a branch and open a PR. The owner reviews the diff on GitHub and merges.
 - Fixtures are written and committed by the owner (short branch + PR). Agents never stage `__fixtures__/`. For a new fixture, draft the values to a file outside the repo and wait; the hand-over is the skill `owner-patch`.
-- Order: type in `types.ts` -> fixture is on `main` -> test red with "not implemented" -> implement -> green -> typecheck and lint -> `/code-review` on the diff -> PR. Open the PR only when `npm test`, typecheck and lint are all green.
-- One fitting kind per session. Plan first (plan mode), wait for approval, then implement.
+- Order: type in `types.ts` -> fixture is on `main` -> test red with "not implemented" -> implement -> green -> typecheck and lint -> `/code-review` on the diff (plus the subagent `calc-reviewer` when the diff touches `src/lib/calc/`, `src/lib/validation/`, fixtures or the form's calculation; ADR 0148) -> PR. Open the PR only when `npm test`, typecheck and lint are all green.
+- One fitting kind per session. Plan first (plan mode), wait for approval, then implement (checklist: skill `new-fitting-kind`).
 - Never invent a coefficient, a standard or a table. If a source is missing, add a config entry with `TODO(confirm)` and ask.
 - Norms are Ukrainian: ДБН (В.2.5-67:2013 first), ДСТУ; СП / ГОСТ / ВСН only as a cross-check.
 - No new dependencies without asking. They are added only from a Linux (cloud) thread, never on Windows (see Guardrails).
@@ -114,6 +114,6 @@ Every approved change updates the relevant `.md` files in the same PR (procedure
 - A changed decision is a new ADR and the old one is marked `Superseded by NNNN`, never rewritten.
 - `docs/decisions.md` also takes new or resolved `TODO(confirm)` and deferred work; new engineer answers go to `docs/engineer-answers.md`.
 - A built or changed feature updates its section in `docs/features.md`; a new or moved module updates the folder's `CLAUDE.md`; a new rule or open question updates this file.
-- `README.md` (English) and `README.uk.md` (Ukrainian) stay in sync: same sections, same facts, both in the same PR. When the UI changes visibly, retake the screenshots in `docs/images/` with `scripts/readme-shots.cjs` (production build, 1440 x 900 and a 390 px phone, deviceScaleFactor 2) and the help clips with `scripts/record-help.cjs`.
+- `README.md` (English) and `README.uk.md` (Ukrainian) stay in sync: same sections, same facts, both in the same PR. When the UI changes visibly, retake the screenshots in `docs/images/` with `scripts/readme-shots.cjs` (skill `readme-shots`) (production build, 1440 x 900 and a 390 px phone, deviceScaleFactor 2) and the help clips with `scripts/record-help.cjs`.
 - No personal names in the repository (docs, code, commits): write "the owner" or "the engineer".
 - Add a new doc only when it clearly helps an agent understand context, and say why in the PR. A PR that changes behaviour or workflow without touching the docs is incomplete.
