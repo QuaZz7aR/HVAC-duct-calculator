@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-25
-Source: owner (Nikita), 2026-11-25
+Source: owner, 2026-11-25
 
 ## Context
 The bottom of the desktop rail listed import, export, mode, theme and language in one block; the mode, which changes what the page shows, read like the other items.

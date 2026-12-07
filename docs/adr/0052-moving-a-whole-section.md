@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita): a section of repeated fittings could not be dragged
+Source: owner: a section of repeated fittings could not be dragged
 
 ## Context
 Manual order (ADR 0049) moved one card at a time. A section (neighbouring rows of one kind) had no handle, so moving it meant moving each card.

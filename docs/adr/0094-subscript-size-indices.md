@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-24
-Source: Nikita (2026-11-24): the ₁ / ₂ in d₁, a₁ come from a serif fallback font
+Source: owner (2026-11-24): the ₁ / ₂ in d₁, a₁ come from a serif fallback font
 
 ## Context
 The size letters are d₁, a₁, b₁, d₂, a₂, b₂ (ADR 0034), written with the Unicode subscript digits U+2081 / U+2082. Inter and JetBrains Mono are loaded through `next/font/google` with the `latin` and `cyrillic` subsets (ADR 0090); no Google Fonts subset of either covers U+2080-2089, so the browser drew those digits from a fallback font, often a serif one.

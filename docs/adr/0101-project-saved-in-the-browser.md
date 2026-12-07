@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-24
-Source: Nikita, 2026-11-24: "сначала сохранение проекта в браузере", so the fittings and prices do not vanish on a reload. Lifts "no persistence in v1" for the browser only (no server, no accounts).
+Source: owner, 2026-11-24: "сначала сохранение проекта в браузере", so the fittings and prices do not vanish on a reload. Lifts "no persistence in v1" for the browser only (no server, no accounts).
 
 ## Context
 Everything typed was lost on a reload: rows, order, positions, settings and prices (ADR 0038: "not persisted"). The language, theme and mode were already remembered in `localStorage` (ADRs 0039, 0082, 0092).

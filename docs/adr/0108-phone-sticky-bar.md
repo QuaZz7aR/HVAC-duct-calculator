@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-25
-Source: owner (Nikita), 2026-11-25
+Source: owner, 2026-11-25
 
 ## Context
 On the phone the hint under «Деталі» took a line, and «Нумерація», «Видалити всі» and the «☰» menu scrolled away with the page.

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-17
-Source: owner (Nikita), screenshot of a ~2500 px wide screen with large empty margins
+Source: owner, screenshot of a ~2500 px wide screen with large empty margins
 
 ## Context
 The page (side panel + main column) was capped at `max-w-7xl` (1280 px) and centred, so wide monitors showed most of the screen empty.

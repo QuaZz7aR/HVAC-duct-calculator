@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-17
-Source: owner (Nikita), picked variant «В з підписами» from three mockups
+Source: owner, picked variant «В з підписами» from three mockups
 
 ## Context
 On wide screens the 15rem side panel (kind groups in two columns, view buttons with long labels) took room from the cards, and «Довідка» with УКР / EN sat far in the top-right corner.

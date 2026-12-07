@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-23
-Source: Nikita (2026-11-23): too much white in the light theme, it tires the eyes; picked variant C «голубой чертёж» of three
+Source: owner (2026-11-23): too much white in the light theme, it tires the eyes; picked variant C «голубой чертёж» of three
 
 ## Context
 The light palette had white cards (`--panel: #ffffff`) on a near-white page (`#f3f5f7`). Three variants were compared on screenshots: A neutral grey one tone darker, B warm paper, C grey-blue blueprint.

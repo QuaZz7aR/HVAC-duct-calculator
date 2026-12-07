@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-25
-Source: owner (Nikita), 2026-11-25: on the phone the «Довідка» videos take a long time to load.
+Source: owner, 2026-11-25: on the phone the «Довідка» videos take a long time to load.
 
 ## Context
 The dialog rendered all six clips with `preload="metadata"` and `autoPlay`, so opening it started six downloads at once (about 1.3 MB per language), which is slow on a phone connection.

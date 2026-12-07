@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 «Згорнути» stood in one row with ↑ / ↓, «Клонувати», «⋯» and «Видалити» and looked like them, though it is the button used most often.

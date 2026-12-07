@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-23
-Source: Nikita (2026-11-23): strict, clear technical fonts; picked pair 2 of six compared (Plex, Inter + JetBrains Mono, Roboto Condensed + Roboto Mono, Fira, Golos Text, PT)
+Source: owner (2026-11-23): strict, clear technical fonts; picked pair 2 of six compared (Plex, Inter + JetBrains Mono, Roboto Condensed + Roboto Mono, Fira, Golos Text, PT)
 
 ## Context
 The site used IBM Plex Sans and IBM Plex Mono through `next/font/google` (`src/app/layout.tsx`), wired as CSS variables in `globals.css`; no component names a font.

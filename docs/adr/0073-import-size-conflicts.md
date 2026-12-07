@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: sizes written in the name sometimes differ from the table columns; show it as a warning on the fitting
+Source: owner, 2026-11-20: sizes written in the name sometimes differ from the table columns; show it as a warning on the fitting
 
 ## Context
 An imported row may carry its sizes twice: in the name («Повітропровід 550х350») and in the size columns (550, 300). The import took the columns and ignored the name silently. Two of the engineer's order files have 6 such rows each (e.g. 550х350 in the name, height 300 in the column; «l150мм» in the name, length 0,25 m in the column).

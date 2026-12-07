@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 A click on a section title in the results table (ADR 0055) scrolled to the section in the list without the highlight a single row gets (ADR 0054).

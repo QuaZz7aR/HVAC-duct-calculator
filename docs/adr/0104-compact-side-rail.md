@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-25
-Source: owner (Nikita), 2026-11-25: the rail is almost full and «Нагору» does not belong there.
+Source: owner, 2026-11-25: the rail is almost full and «Нагору» does not belong there.
 
 ## Context
 The desktop rail holds the seven kind groups, «Нагору», and at the bottom import, export, mode, theme, help and language. At 900 px of height the last items were cut off and the rail scrolled.

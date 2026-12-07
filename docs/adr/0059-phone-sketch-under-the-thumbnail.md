@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 On a phone the card's inputs stack in a tall column, so the sketch opened from the header thumbnail (ADR 0040) appeared far below, at the bottom of the card.

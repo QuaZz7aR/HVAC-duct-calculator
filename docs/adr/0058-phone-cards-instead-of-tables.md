@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 On a 390 px phone the column headers of «Результати по позиціях», «Відомість металу за товщиною» and «Відомість утеплювача» wrap into narrow stacks and the tables scroll sideways.

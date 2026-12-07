@@ -2,7 +2,7 @@
 
 Status: Superseded by 0071
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: a folded section beside an open one wastes space; the open section should take the full width with two columns of cards
+Source: owner, 2026-11-20: a folded section beside an open one wastes space; the open section should take the full width with two columns of cards
 
 ## Context
 In the «Деталі у дві колонки» mode an open section counted as half width (ADR 0067), so its open cards stood in one narrow column beside a folded section.

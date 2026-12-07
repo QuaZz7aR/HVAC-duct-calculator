@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: Nikita, 2026-12-06: «давай сделаем экспорт таблицы excel как в спецификации квартиры в киеве» (the acquaintances' `Спецификация_воздуховодов_Квартира_Киев_29_11_2021.xlsx`); variant A of two mockups.
+Source: owner, 2026-12-06: «давай сделаем экспорт таблицы excel как в спецификации квартиры в киеве» (the acquaintances' `Спецификация_воздуховодов_Квартира_Киев_29_11_2021.xlsx`); variant A of two mockups.
 
 ## Context
 The export of ADR 0102 is our own layout: one flat list with the actual area and the consumption side by side. The Kyiv spec, the table such orders really go to a shop with, is grouped by system (ПВ1, В1, К1…), one line per item: №, name «КВ Д150», length, quantity, area of one piece, sum = quantity x area as an Excel formula, price, cost, a note; each system ends with «Итого прямиков/фасонины» (straights and fittings apart), then a total over all systems and a line on the metal thickness. Thin borders, centred wrapped headers, grey system rows.

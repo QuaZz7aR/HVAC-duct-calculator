@@ -2,7 +2,7 @@
 
 Status: Accepted (cell-joining rule `TODO(confirm)`)
 Date: 2026-11-24
-Source: Nikita, 2026-11-24: an acquaintances' spec (Чугуїв Ліцей №5, xlsx) saved as PDF gave no rows in the import.
+Source: owner, 2026-11-24: an acquaintances' spec (Чугуїв Ліцей №5, xlsx) saved as PDF gave no rows in the import.
 
 ## Context
 The PDF (producer «GridCraft PDF») had a text layer, so it was not a scan, but the import found nothing:

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19, after the engineer's acquaintances asked to load their ready-made spec tables; samples: three engineer orders and three supplier offers from 2026-11-12, a flat spec from 2021
+Source: owner, 2026-11-19, after the engineer's acquaintances asked to load their ready-made spec tables; samples: three engineer orders and three supplier offers from 2026-11-12, a flat spec from 2021
 
 ## Context
 Engineers already keep their specs in Excel. Two layouts were seen: the engineer's template (system, number, note, a code column КВ / ПО / КККр, then A, B, a, b, l, R, α, length in metres, quantity; in one real file the header is one cell off its data) and a flat list where the name holds code and sizes («КО 90 Д150», «ППК Д200/400х200»), systems are heading rows, lengths are in mm, with totals rows and parts the site does not compute (утки, адаптери, короби).

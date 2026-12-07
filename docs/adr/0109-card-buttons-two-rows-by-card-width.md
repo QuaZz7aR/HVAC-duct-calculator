@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-25
-Source: owner (Nikita), 2026-11-25
+Source: owner, 2026-11-25
 
 ## Context
 In one row the six card buttons (fold, ↑, ↓, clone, «⋯», remove) squeezed the fitting name into three lines on medium widths. ADR 0080 put them in two rows only in the two-column layout from `xl`.
