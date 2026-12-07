@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "сделать в нем подсказки как на остальном сайте"
+Source: owner, 2026-11-20: "сделать в нем подсказки как на остальном сайте"
 
 ## Context
 The import dialog (ADR 0061) guesses the header row, the columns and the length unit, which confused the owner at first (a wrong header row came back from the remembered mapping). The rest of the site explains its less obvious inputs with «i» buttons (ADR 0046).

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "порядок деталей - не горизонтально а вертикально, так проще читать"
+Source: owner, 2026-11-20: "порядок деталей - не горизонтально а вертикально, так проще читать"
 
 ## Context
 Folded tiles filled the grid row by row (1 2 3 4 / 5 6 7 8), the owner reads a list top to bottom.

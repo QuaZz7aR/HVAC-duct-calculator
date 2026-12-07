@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-24
-Source: Nikita (2026-11-24, acquaintances' feedback 2026-11-12: import Excel and PDF); details chosen by the agent overnight, to be reviewed
+Source: owner (2026-11-24, acquaintances' feedback 2026-11-12: import Excel and PDF); details chosen by the agent overnight, to be reviewed
 
 ## Context
 Specs often travel as PDF. The Excel import (ADR 0061) reads .xlsx / .csv in the browser with no dependency. pdf.js would add about a megabyte and a worker; the dependency rule asks to avoid that.

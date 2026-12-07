@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 A click on a results row scrolls to its card (ADR 0050), but in a long list of similar cards it is hard to see which one it landed on.

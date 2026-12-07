@@ -2,7 +2,7 @@
 
 Status: Superseded by 0071
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "на десктопе сделаем так, что группы одинаковых деталей будут идти в две колонки"
+Source: owner, 2026-11-20: "на десктопе сделаем так, что группы одинаковых деталей будут идти в две колонки"
 
 ## Context
 A section of a repeated kind (ADR 0049) took the full width, so a list of many short sections was long and half empty.

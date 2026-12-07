@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-23
-Source: Nikita (2026-11-23): add a button to change the theme by hand
+Source: owner (2026-11-23): add a button to change the theme by hand
 
 ## Context
 The palette followed the system only (`@media (prefers-color-scheme: dark)` in `globals.css`, Tailwind `dark:` on the same media query).

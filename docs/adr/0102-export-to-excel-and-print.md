@@ -2,7 +2,7 @@
 
 Status: Accepted; the print part superseded by 0145
 Date: 2026-11-24
-Source: Nikita, 2026-11-24: export the result after saving the project (ADR 0101), so the spec can go to a customer or the shop.
+Source: owner, 2026-11-24: export the result after saving the project (ADR 0101), so the spec can go to a customer or the shop.
 
 ## Context
 The results lived only on the page. The engineer's own XLSX layout is still not known (XLSX export was waiting for his reference files), so this export is our own layout of the page's numbers, not a copy of his template.

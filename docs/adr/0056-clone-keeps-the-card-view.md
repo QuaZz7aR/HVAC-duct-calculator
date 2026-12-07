@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 A cloned card always opened as a full card, even when its original (and the whole list) was folded to tiles.

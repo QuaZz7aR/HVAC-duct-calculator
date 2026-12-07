@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "обводку группы деталей сделать чуть более заметным цветом, но не выбивающимся из дизайна"
+Source: owner, 2026-11-20: "обводку группы деталей сделать чуть более заметным цветом, но не выбивающимся из дизайна"
 
 ## Context
 The section frame used the neutral line colour and was hard to see, in the dark theme especially.

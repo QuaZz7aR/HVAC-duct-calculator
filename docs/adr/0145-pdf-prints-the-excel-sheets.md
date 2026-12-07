@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-12-06
-Source: Nikita, 2026-12-06, from the engineer: the PDF should look like the Excel export, just as a PDF.
+Source: owner, 2026-12-06, from the engineer: the PDF should look like the Excel export, just as a PDF.
 
 ## Context
 Since ADR 0102 «Друк / PDF» printed the page itself with print styles: the results table, «Разом» and the lists. After ADR 0144 the Excel file has a different, Kyiv-style layout, so the PDF and the .xlsx no longer matched.

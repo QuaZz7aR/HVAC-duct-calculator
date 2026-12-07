@@ -2,7 +2,7 @@
 
 Status: Superseded by 0071
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "если между группами есть детали без групп то распределение плиток странное"
+Source: owner, 2026-11-20: "если между группами есть детали без групп то распределение плиток странное"
 
 ## Context
 With ADR 0064 a section always took half the width; a section followed by single tiles left the other half empty and the layout looked broken.

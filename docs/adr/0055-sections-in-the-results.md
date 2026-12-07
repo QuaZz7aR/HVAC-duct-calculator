@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 The fitting list groups neighbouring rows of one kind into a titled section (`groupRuns`, ADRs 0049, 0051); the results table listed the rows flat.

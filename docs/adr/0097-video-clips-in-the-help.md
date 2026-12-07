@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-24
-Source: Nikita (2026-11-24: «GIF або відео в довідці»; deferred in ADR 0046); format chosen by the agent overnight
+Source: owner (2026-11-24: «GIF або відео в довідці»; deferred in ADR 0046); format chosen by the agent overnight
 
 ## Context
 The «Довідка» dialog (ADR 0046) had six text steps. GIFs of a full-width UI are large (MBs each) and blurry; MP4 is a tenth of that.
@@ -14,4 +14,4 @@ The «Довідка» dialog (ADR 0046) had six text steps. GIFs of a full-widt
 - Recorded from a production build with Playwright (light theme, 1280 × 760, a drawn cursor) by `scripts/record-help.cjs`; the import clip uses a made-up demo PDF, never a real spec. The language follows the interface.
 
 ## Consequences
-Clips must be re-recorded when the UI changes visibly (with the README screenshots). TODO(confirm): Nikita may prefer fewer clips, a GIF format, or a voice-over video.
+Clips must be re-recorded when the UI changes visibly (with the README screenshots). TODO(confirm): the owner may prefer fewer clips, a GIF format, or a voice-over video.

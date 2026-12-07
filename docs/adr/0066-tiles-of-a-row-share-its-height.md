@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "меньшие плитки подогнать под бОльшие ... для симметрии"
+Source: owner, 2026-11-20: "меньшие плитки подогнать под бОльшие ... для симметрии"
 
 ## Context
 With CSS columns (ADR 0065) every tile kept its own height, so the rows did not line up.

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 The beta page opens with 19 sample rows, and after an import with «Додати в кінець» the list can be long. Removing rows one by one is slow.

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-24
-Source: Nikita (2026-11-24, from the acquaintances' feedback: custom numbering); details chosen by the agent overnight, to be reviewed
+Source: owner (2026-11-24, from the acquaintances' feedback: custom numbering); details chosen by the agent overnight, to be reviewed
 
 ## Context
 The «Позиція» field (ADR 0049) is free text; the import writes «система-№» (ПВ1-1, ПВ1-2, ADR 0061). Typing positions by hand for a list built in the app is slow.

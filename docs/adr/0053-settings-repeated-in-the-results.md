@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), 2026-11-19
+Source: owner, 2026-11-19
 
 ## Context
 The seam allowance, order margin, thickness table and sheet size live in «Параметри розрахунку» at the top of the page. The user reads their effect far below, in «Разом» and «Відомість металу за товщиною», and has to scroll back up to change them.

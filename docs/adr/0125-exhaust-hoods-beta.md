@@ -2,7 +2,7 @@
 
 Status: Accepted (beta)
 Date: 2026-11-27
-Source: owner (Nikita), 2026-11-27, from the talk with the engineer's friend: "добавить позицию расчет вытяжных зонтов, на них утеплители не нужны"
+Source: owner, 2026-11-27, from the talk with the engineer's friend: "добавить позицию расчет вытяжных зонтов, на них утеплители не нужны"
 
 ## Context
 An exhaust hood is a pyramid sheet: an open rectangular bottom A x B, a stub on top (rectangular or round) and a height. ADR 0079 imports a «зонт» from a name as a cap (lid + rim), which matches the engineer's template for the flat kitchen hoods of the АКБ order. A pyramid hood has no kind yet, and a hood is never insulated.

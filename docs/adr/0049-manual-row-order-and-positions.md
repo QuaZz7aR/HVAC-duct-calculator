@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita), feedback from the engineer's acquaintances: move rows in any order, own numbering such as П1, П2, В1
+Source: owner, feedback from the engineer's acquaintances: move rows in any order, own numbering such as П1, П2, В1
 
 ## Context
 The list kept rows in the order they were added (a new row goes after the last row of its kind) and grouped every repeated kind into one section, wherever its rows stood. Rows were numbered 1, 2, 3 by their place in the list. Engineers number positions by system (П for supply, В for exhaust) and want the specification in their own order. The coming Excel import will bring position numbers from the file.

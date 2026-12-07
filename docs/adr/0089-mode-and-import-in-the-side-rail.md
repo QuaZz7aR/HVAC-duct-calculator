@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-23
-Source: Nikita (2026-11-23): move the mode switch and «Імпорт з Excel» to the side menu, the mode chosen like the language
+Source: owner (2026-11-23): move the mode switch and «Імпорт з Excel» to the side menu, the mode chosen like the language
 
 ## Context
 ADR 0083 put a toolbar under the page title: the «Простий / Розширений» switch and «Імпорт з Excel» (help and language were already in the rail on desktop, ADR 0048).

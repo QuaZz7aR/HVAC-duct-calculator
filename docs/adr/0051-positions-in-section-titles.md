@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita): a section of repeated fittings did not show where it stands in the order
+Source: owner: a section of repeated fittings did not show where it stands in the order
 
 ## Context
 A section of neighbouring rows of one kind (ADR 0049) was titled only with the kind and a count («ППв — ... × 2»), so with the cards folded it was not clear which positions it holds.

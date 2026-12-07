@@ -160,6 +160,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0143](adr/0143-order-margin-default-10-percent.md) | Order margin 10 % by default (was 20 %) | 2026-12-05 | Accepted |
 | [0144](adr/0144-export-spec-like-the-kyiv-table.md) | Excel export: first sheet «Специфікація» like the Kyiv spec (systems, sums straight / fittings, formulas, borders); the old one is «Детально» | 2026-12-06 | Accepted |
 | [0145](adr/0145-pdf-prints-the-excel-sheets.md) | Print / PDF shows the Excel sheets (spec, metal, insulation) as tables with the same look, not the page | 2026-12-06 | Accepted |
+| [0146](adr/0146-agent-context-split-into-topic-files.md) | Agent context: root `CLAUDE.md` keeps every rule, the feature log goes to `docs/features.md`, code maps to a `CLAUDE.md` per folder, skills `adr` / `owner-patch`; no personal names | 2026-12-07 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.

@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-19
-Source: owner (Nikita): after cloning a fitting and changing the copy, the two results rows looked the same
+Source: owner: after cloning a fitting and changing the copy, the two results rows looked the same
 
 ## Context
 A results row showed only the position and the kind («19. ПКХ — ...»). Two rows of one kind with different sizes could not be told apart, nor found in the card list.

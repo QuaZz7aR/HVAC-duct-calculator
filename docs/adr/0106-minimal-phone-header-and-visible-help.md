@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-25
-Source: owner (Nikita), 2026-11-25: too many buttons and switches on the phone; the help should be where a new user sees it at once; an engineer asked for help as a round button in the right column, set apart from the list buttons; a help clip on that column.
+Source: owner, 2026-11-25: too many buttons and switches on the phone; the help should be where a new user sees it at once; an engineer asked for help as a round button in the right column, set apart from the list buttons; a help clip on that column.
 
 ## Context
 The phone header held the mode switch, import, two export buttons, help, language and a three-icon theme switch: six rows of controls above the list. On desktop the help was one more item at the bottom of the rail.

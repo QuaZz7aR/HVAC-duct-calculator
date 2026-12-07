@@ -2,7 +2,7 @@
 
 Status: Accepted
 Date: 2026-11-20
-Source: owner (Nikita), 2026-11-20: "отменяем соседние группы деталей в две колонки, делаем в одну, как и было"
+Source: owner, 2026-11-20: "отменяем соседние группы деталей в две колонки, делаем в одну, как и было"
 
 ## Context
 ADRs 0064, 0067 and 0069 put two folded sections side by side at half width. After trying it on the preview the owner preferred one section per row.

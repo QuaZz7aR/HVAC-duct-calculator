@@ -2,7 +2,7 @@
 
 Status: Accepted (joining rule `TODO(confirm)`)
 Date: 2026-11-24
-Source: Nikita, 2026-11-24: importing `kyiv.pdf` showed rows like «расстоянии 500 мм друг от друга» that the xlsx of the same spec does not have; he asked to join them and to warn when a fitting was joined from several lines.
+Source: owner, 2026-11-24: importing `kyiv.pdf` showed rows like «расстоянии 500 мм друг от друга» that the xlsx of the same spec does not have; he asked to join them and to warn when a fitting was joined from several lines.
 
 ## Context
 In the Kyiv spec (Excel saved as PDF, no clip boxes, so ADR 0099 does not apply) a long adapter name wraps over 3-5 lines inside one table row, centred vertically: lines above and below the line with the number, length and quantity. The reader groups text by baseline, so every wrapped line became a row of its own: 29 unknown rows instead of the xlsx's 19, and two fragments («... 2 Врезки Д150 ...») were even recognised as taps. Gluing a code-less line to the previous row (the first idea) would not work: half the wrapped lines stand above their row, and the first line carries a size («3010х95х220Н»).
