@@ -2,9 +2,9 @@
 // Plain functions, no git or network, so they can be tested.
 
 /** Fixture files: every change is protected, new files too. */
-const fixturePath = /(^|\/)__fixtures__\//;
+export const fixturePath = /(^|\/)__fixtures__\//;
 /** Test files: protected when they already exist on the base (changed, deleted or renamed). */
-const testPath = /\.test\.(ts|tsx|mts|js|mjs)$/;
+export const testPath = /\.test\.(ts|tsx|mts|js|mjs)$/;
 
 /**
  * Protected paths from `git diff --name-status -M base...head` lines.

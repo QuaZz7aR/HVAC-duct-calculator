@@ -18,7 +18,7 @@ Before changing code in a folder, read that folder's `CLAUDE.md` (code map). Bef
 - `docs/features.md` - what is built, by area, with ADR numbers (was the «Status» of this file).
 - `docs/decisions.md` - ADR index, known deviations from the Excel, `TODO(confirm)` register, deferred work.
 - `docs/adr/NNNN-*.md` - one decision per file. `docs/engineer-answers.md` - the engineer's answers and the Excel template bugs.
-- `scripts/` - CI protected-files check, README screenshots (`readme-shots.cjs`), help clips (`record-help.cjs`).
+- `scripts/` - CI protected-files check and the agent hooks' logic (`agent-hooks.mjs`, ADR 0147), README screenshots (`readme-shots.cjs`), help clips (`record-help.cjs`).
 - Skills: `.claude/skills/adr` (record a decision), `.claude/skills/owner-patch` (hand a fixture / test change to the owner).
 
 ## Status
@@ -35,7 +35,8 @@ Next, in the engineer's order: aerodynamics as a separate mode; the export layou
 ## The one rule that matters
 `src/lib/calc/__fixtures__/` is the source of truth. **Never change an expected value to make a test pass.**
 If you believe a fixture is wrong, stop and show the arithmetic that proves it; I decide, not you.
-Never change existing tests or their tolerances (`toBeCloseTo` precision). Never write to `__fixtures__/` or these tests via shell either. CI enforces it (ADR 0136): a change to an existing test the owner wants also goes as a `.patch` the owner applies (skill `owner-patch`).
+Never change existing tests or their tolerances (`toBeCloseTo` precision). Never write to `__fixtures__/` or these tests via shell either. The harness refuses such edits (hooks, ADR 0147) and CI enforces it (ADR 0136).
+How an existing test or a fixture changes now: the agent never edits it in the repo; it writes the change as a `.patch` in `/mnt/project-files/<task>/` with the arithmetic and copy-paste PowerShell commands (skill `owner-patch`), the owner applies it with `git apply` and pushes it into the PR branch as the owner's own commit. New test files the agent writes itself.
 Fixtures with `basis: 'excel'` follow the spreadsheet author's convention and are not independently verified.
 
 ## Units
@@ -60,7 +61,10 @@ Fixtures with `basis: 'excel'` follow the spreadsheet author's convention and ar
 - Reducer sections in `assembleSection`: friction by the mean of the end hydraulic diameters (engineer, 2026-10-19), velocity is the mean of both ends, `dp_local = zeta * Pd` at that mean velocity (engineer, 2026-10-16).
 
 ## Guardrails in `.claude/settings.json`
-- `Edit`/`Write` are denied for `**/*.fixtures.ts`, `**/__fixtures__/pending/**`, `__tests__/sheet-area.test.ts` and `__tests__/aero.test.ts`. The other tests are not blocked by the harness but the "one rule" still applies to them.
+- `Edit` is denied for `**/__fixtures__/**`, `**/*.fixtures.ts`, `__tests__/sheet-area.test.ts` and `__tests__/aero.test.ts` (an `Edit` rule covers Write too; `Write(path)` rules never match, ADR 0147).
+- `PreToolUse` hook (`.claude/hooks/protect-tests.mjs`) on Edit / Write / NotebookEdit refuses an edit of a fixture or of a `*.test.*` file that exists on `origin/main` (else `main`). Tests not on `main` yet (new ones) stay writable. Same rule as the CI step (regexes from `scripts/protected-files.mjs`, logic in `scripts/agent-hooks.mjs`). Shell writes are not covered by the hook: the rule still applies, CI catches them.
+- `PostToolUse` hook (`.claude/hooks/edit-check.mjs`) after each edit of a code file runs in parallel ESLint on the file, `tsc --noEmit` (TS only; `next typegen` first if `.next/types` is missing) and its tests (`vitest run` for a test, `vitest related` for a source file in `src/` or `scripts/`); failures come back as context, not as a block. 2-7 s per edit. Docs and JSON are skipped.
+- All hooks are `node ${CLAUDE_PROJECT_DIR}/.claude/hooks/<file>.mjs` and start tools through `process.execPath` (no shell, no `npx`), so they work on Linux and Windows alike.
 - `npm install` / `npm i` were taken off the deny list by the owner on 2026-10-11 so a Linux thread can add an approved dependency; never run them on Windows. Still denied for the agent: `add`, `update`, `uninstall`, `audit fix`, `dedupe`, `prune`, `link` (and `pnpm`/`yarn` equivalents). On Windows they prune Linux-only `@emnapi/*` entries from `package-lock.json` and break CI `npm ci`. Use `npm ci`. Dependencies are added by Linux threads (and only after asking).
 - A `Stop` hook (`.claude/hooks/stop-check.mjs`, plain node, cross-platform) runs typecheck, lint and tests when the agent finishes and blocks the stop with the output if any fail. It is skipped when `git status` shows no changes under `src/` or in package/tsconfig/eslint config. Work already committed in the same session is not re-checked. After one blocked retry it only reports, to avoid loops.
 

@@ -7,6 +7,8 @@ description: Hand a new or changed fixture or existing test to the owner as a .p
 
 Agents never write fixtures or existing tests in the repository, not even through the shell; CI («Protected files», ADR 0136) fails any such commit that is not the owner's own. New test files are fine to add yourself.
 
+The harness refuses these edits in the repository too (`Edit` deny rules and the `PreToolUse` hook `protect-tests.mjs`, ADR 0147). The throw-away worktree below is outside the repository, so the hook lets its edits through; if a deny rule still refuses one, make the edit there with a short script instead.
+
 1. Make the change in a throw-away worktree outside the repository, not in the working copy:
 
    ```bash
