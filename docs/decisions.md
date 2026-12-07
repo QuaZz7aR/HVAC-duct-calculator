@@ -162,6 +162,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0145](adr/0145-pdf-prints-the-excel-sheets.md) | Print / PDF shows the Excel sheets (spec, metal, insulation) as tables with the same look, not the page | 2026-12-06 | Accepted |
 | [0146](adr/0146-agent-context-split-into-topic-files.md) | Agent context: root `CLAUDE.md` keeps every rule, the feature log goes to `docs/features.md`, code maps to a `CLAUDE.md` per folder, skills `adr` / `owner-patch`; no personal names | 2026-12-07 | Accepted |
 | [0147](adr/0147-agent-hooks-guard-tests-and-check-each-edit.md) | Agent hooks: `Edit` deny for every fixture, `PreToolUse` refuses edits of tests that exist on `main`, `PostToolUse` runs ESLint, tsc and the related tests after each edit | 2026-12-07 | Accepted |
+| [0148](adr/0148-calc-reviewer-subagent-and-workflow-skills.md) | Agent workflow: read-only subagent `calc-reviewer` for core changes (run with `/code-review`), skills `readme-shots` and `new-fitting-kind` | 2026-12-07 | Accepted |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
