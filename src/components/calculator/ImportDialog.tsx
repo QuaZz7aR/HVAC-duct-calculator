@@ -293,6 +293,9 @@ function PreviewRow({ row, onKind }: { row: ImportRow; onKind: (kind: FittingKin
         {row.status !== "skip" && row.quantityUnreadable && (
           <p className="text-xs text-amber-700 dark:text-amber-400" title={t.quantityUnreadable}>⚠ {t.quantityUnreadableShort}</p>
         )}
+        {row.status === "ok" && row.hoodByName && (
+          <p className="text-xs text-amber-700 dark:text-amber-400" title={t.hoodByName}>⚠ {t.hoodByNameShort}</p>
+        )}
         {row.status !== "skip" && row.joined && (
           <p className="text-xs text-amber-700 dark:text-amber-400" title={t.joined(row.joined)}>⚠ {t.joinedShort(row.joined)}</p>
         )}

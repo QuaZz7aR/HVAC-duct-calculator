@@ -1,6 +1,6 @@
 # 0079. A hood (зонт) is imported as a cap
 
-Status: Accepted
+Status: Superseded by [0149](0149-hood-by-name-imported-as-a-hood.md)
 Date: 2026-11-20
 Source: owner, 2026-11-20 ("распознаем зонты как заглушку"); check `reports/specs-recheck-2026-11-20.md`
 

@@ -4,7 +4,7 @@ import { mToMm } from '../calc/units';
 import { applyAutoDefaults, setFieldValue } from '../form/auto-defaults';
 import { defaultValues } from '../form/defaults';
 import { initialValues, kindFields, newRow, type FieldKey, type FittingKind, type FormRow, type SizeConflict } from '../form/fields';
-import { parseName, recognizeKind, type NameParse, type NameSize } from './recognize';
+import { hoodByName, parseName, recognizeKind, type NameParse, type NameSize } from './recognize';
 import { rowLines, type Cell, type Table } from './xlsx';
 
 /**
@@ -217,6 +217,8 @@ export interface ImportRow {
   taps?: NonNullable<NameParse['taps']>;
   /** The quantity cell holds an Excel error such as «###» (a narrow column in a printed PDF): the quantity is left empty, never 1 (ADR 0115). */
   quantityUnreadable?: boolean;
+  /** The kind is a hood (or a round cap) read from «зонт» in the name without a code ЗнП / ЗнК (ADR 0149): marked «перевірте»; a kind chosen by hand drops it. */
+  hoodByName?: boolean;
 }
 
 /** `plainSizes`: every size of the name, the taps' too (ADR 0139); used when the row is not a box, so a tap size read from the name is not lost. */
@@ -236,8 +238,8 @@ const fmtMm = (v: number) => String(Math.round(v * 1000) / 1000);
 function nameSlots(kind: FittingKind, sizes: NameSize[]): Partial<Record<SizeSlot, number>> {
   const out: Partial<Record<SizeSlot, number>> = {};
   let list = sizes;
-  // a rect-to-round part is keyed by its rect end, whatever order the name gives («ППК Д200/400х200»)
-  if (kind === 'rectToRoundReducer') list = [...sizes.filter((s) => !('d' in s)), ...sizes.filter((s) => 'd' in s)];
+  // a rect-to-round part (and a hood with a round stub) is keyed by its rect end, whatever order the name gives («ППК Д200/400х200»)
+  if (kind === 'rectToRoundReducer' || kind === 'rectHoodRoundStub') list = [...sizes.filter((s) => !('d' in s)), ...sizes.filter((s) => 'd' in s)];
   const put = (s: NameSize | undefined, big: SizeSlot, high: SizeSlot) => {
     if (!s) return;
     if ('d' in s) out[big] = s.d;
@@ -319,13 +321,17 @@ export function importRows(table: Table, mapping: Mapping): ImportRow[] {
       out.push({ ...base, status, quantity, position, raw, ...flag, ...taps });
       continue;
     }
-    out.push(withKind({ ...base, quantity, position, raw, status: 'unknown', ...flag, ...taps }, kind));
+    const guess = hoodByName(code || undefined, name || undefined) ? { hoodByName: true } : {};
+    out.push({ ...withKind({ ...base, quantity, position, raw, status: 'unknown', ...flag, ...taps }, kind), ...guess });
   }
   return out;
 }
 
 /** The row with a kind chosen by hand (or undefined = skip it); its sizes are read again for that kind. */
-export function withKind(row: ImportRow, kind: FittingKind | undefined): ImportRow {
+export function withKind(full: ImportRow, kind: FittingKind | undefined): ImportRow {
+  // a kind chosen by hand is no longer a guess from «зонт» (ADR 0149)
+  const row = { ...full };
+  delete row.hoodByName;
   if (!kind) return { ...row, kind: undefined, status: row.status === 'ok' ? 'unknown' : row.status, values: {} };
   const { cells, extra } = row.raw;
   const sizes = kind !== 'rectBox' && row.raw.plainSizes ? row.raw.plainSizes : row.raw.sizes;
@@ -363,6 +369,7 @@ export function toFormRows(rows: ImportRow[], firstId: number, config: CalcConfi
     // a row the file names but gives no size for is added with a warning, never filled silently
     if (!kindFields[r.kind].some((f) => r.values[f.key] !== undefined)) row = { ...row, noSizes: true };
     if (r.joined) row = { ...row, joinedLines: r.joined };
+    if (r.hoodByName) row = { ...row, hoodByName: true };
     // an adapter's taps from its name (ADR 0139), with the stub length of a new tap
     if (r.kind === 'rectBox' && r.taps?.length) {
       row = { ...row, boxTaps: r.taps.map((t) => ('d' in t.size

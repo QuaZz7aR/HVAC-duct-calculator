@@ -93,7 +93,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0076](adr/0076-tile-buttons-two-rows.md) | Folded tile buttons in two rows below xl | 2026-11-20 | Superseded by 0077 |
 | [0077](adr/0077-tile-buttons-two-rows-everywhere.md) | Folded tile buttons in two rows at every width | 2026-11-20 | Accepted |
 | [0078](adr/0078-sticky-header-mid-width.md) | Sticky results header between sm and lg (table box scrolls) | 2026-11-20 | Accepted |
-| [0079](adr/0079-hood-imported-as-a-cap.md) | A hood (зонт) is imported as a cap, the name wins over the code | 2026-11-20 | Accepted |
+| [0079](adr/0079-hood-imported-as-a-cap.md) | A hood (зонт) is imported as a cap, the name wins over the code | 2026-11-20 | Superseded by [0149](adr/0149-hood-by-name-imported-as-a-hood.md) |
 | [0080](adr/0080-card-buttons-two-rows-in-two-columns.md) | Open card buttons in two rows in the two-column layout | 2026-11-20 | Accepted |
 | [0081](adr/0081-sketches-closed-by-default.md) | Full sketches closed by default (thumbnail only) | 2026-11-20 | Accepted |
 | [0082](adr/0082-simple-and-advanced-mode.md) | Simple and advanced interface modes (simple by default, hidden values still count) | 2026-11-23 | Accepted |
@@ -130,7 +130,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0120](adr/0120-steel-type.md) | Steel type per row (galvanized default, stainless, black, pre-painted; advanced mode); metal list, sheet count and price per steel and thickness; same thickness table for all | 2026-11-27 | Accepted |
 | [0121](adr/0121-external-insulation-by-thickness.md) | Insulation is «Зовнішній утеплювач» + a typed thickness (0-200 mm), one list line per thickness; saved material codes migrate to their thickness | 2026-11-27 | Accepted |
 | [0124](adr/0124-cladding-over-insulation.md) | Cladding over the insulation of outdoor ducts (beta): per-row Так / Ні, area = outer surface of the insulation, one priced line | 2026-11-27 | Accepted (overlap `TODO(confirm)`) |
-| [0125](adr/0125-exhaust-hoods-beta.md) | Exhaust hoods ЗнП / ЗнК as a beta: reducer geometry over the height + rim, not insulated; import by codes only, «зонт» in a name stays a cap | 2026-11-27 | Accepted (beta) |
+| [0125](adr/0125-exhaust-hoods-beta.md) | Exhaust hoods ЗнП / ЗнК as a beta: reducer geometry over the height + rim, not insulated; import by codes only, «зонт» in a name stays a cap | 2026-11-27 | Accepted (beta); import part superseded by [0149](adr/0149-hood-by-name-imported-as-a-hood.md) |
 | [0126](adr/0126-equipment-insulation-only.md) | «Обладнання»: casing L x B x H with round / rect openings, insulation only (outer layer surface minus openings), own block apart from the fittings | 2026-11-27 | Accepted (beta, `TODO(confirm)`) |
 | [0127](adr/0127-feedback-button-in-the-header.md) | «Запропонувати ідею» moves from the footer to the header, right after «Як користуватися» (alone under the title on the phone) | 2026-11-30 | Accepted |
 | [0095](adr/0095-numbering-by-systems.md) | «Нумерація»: positions «система-№», empty only or all again, preview first | 2026-11-24 | Accepted |
@@ -163,6 +163,7 @@ Companion to `CLAUDE.md`: why the core looks the way it does, and what is still 
 | [0146](adr/0146-agent-context-split-into-topic-files.md) | Agent context: root `CLAUDE.md` keeps every rule, the feature log goes to `docs/features.md`, code maps to a `CLAUDE.md` per folder, skills `adr` / `owner-patch`; no personal names | 2026-12-07 | Accepted |
 | [0147](adr/0147-agent-hooks-guard-tests-and-check-each-edit.md) | Agent hooks: `Edit` deny for every fixture, `PreToolUse` refuses edits of tests that exist on `main`, `PostToolUse` runs ESLint, tsc and the related tests after each edit | 2026-12-07 | Accepted |
 | [0148](adr/0148-calc-reviewer-subagent-and-workflow-skills.md) | Agent workflow: read-only subagent `calc-reviewer` for core changes (run with `/code-review`), skills `readme-shots` and `new-fitting-kind` | 2026-12-07 | Accepted |
+| [0149](adr/0149-hood-by-name-imported-as-a-hood.md) | A «зонт» without a code ЗнП / ЗнК imports as a hood by its sizes (round stub ЗнК, rect ЗнП, round only = cap), marked «перевірте» | 2026-12-09 | Accepted (beta) |
 
 ## Known deviations from the Excel
 Deliberate; the Excel is a reference, not the truth ([0001](adr/0001-excel-is-a-reference-not-the-truth.md)). The first two are rect elbows.
@@ -199,7 +200,7 @@ Find them all with `grep -rn "TODO(confirm)" src`.
 | `import/pdf.ts` wrapped rows | Lines between two row borders join when the band has exactly one full line (3+ columns), lines within two font sizes: tuned on kyiv.pdf and order.pdf ([0100](adr/0100-pdf-wrapped-rows-between-row-borders.md)). |
 | `calc/sheet-area.ts` `rectBox`, `rectOffset`, `roundOffset` | Beta ([0113](adr/0113-adapters-boxes-and-offsets-beta.md)): box = closed plates a x b (ends 0-2) + partitions; open a x L face 0 / 1 under a slot diffuser ([0116](adr/0116-open-face-of-a-box.md)); partitions not counted by the form ([0118](adr/0118-saddle-on-a-round-main-and-no-partitions.md)); box centre line = L; round offset is a smooth slanted tube, not segmented elbows; offset along side a. Prefill ends 2, partitions 0 (`form/fields.ts`). |
 | `calc/sheet-area.ts` `rectHood`, `rectHoodRoundStub` | Beta ([0125](adr/0125-exhaust-hoods-beta.md)): pyramid / rect-to-round surface over the height L, open bottom, rim = bottom perimeter x `skirt` (prefill 0), allowance count 1 by default, at the stub ([0138](adr/0138-hood-allowance-at-the-stub-only.md)); thickness by the bottom (`thickness.ts`); centre line = L; not insulated. |
-| `import/recognize.ts` hoods | «зонт» in a name without the codes ЗнП / ЗнК stays a cap ([0079](adr/0079-hood-imported-as-a-cap.md)); whether it should become a hood waits for the owner ([0125](adr/0125-exhaust-hoods-beta.md)). |
+| `import/recognize.ts` hoods | «зонт» in a name without the codes ЗнП / ЗнК is a hood by its sizes and marked «перевірте» ([0149](adr/0149-hood-by-name-imported-as-a-hood.md), owner 2026-12-09); three sizes in a hood name read as bottom A x B and height, a guess from the АКБ order. |
 | `import/recognize.ts` beta kinds | Codes ПА / ПУ / КУ only; the words «утка», «короб», «адаптер» wait for the owner (they change pinned import tests). |
 | `calc/config.ts` valve | Casing length prefill of dampers and check valves 200 mm, not a norm; whether a bought unit should count its casing metal at all ([0122](adr/0122-dampers-and-check-valves.md)). |
 | `public/help/*.mp4` | Clip format and count are the agent's choice (MP4, one per step, uk + en) ([0097](adr/0097-video-clips-in-the-help.md)). |

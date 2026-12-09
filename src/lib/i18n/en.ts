@@ -481,7 +481,7 @@ export const en: Dictionary = {
         { title: 'Read the results', text: 'The results table shows the area and thickness of each line; a click on a row leads to its card. Below are the totals, the metal list by thickness (with the sheet count) and the insulation list. «Export Excel» and «Export PDF» under the fittings list (on a phone, in the «☰» menu) save the result as a file.' },
         { title: 'Set prices (advanced mode)', text: 'In the metal and insulation lists, type a price per m² for each thickness, steel and insulation. Metal is priced including the order margin.' },
         { title: 'Insulation, steel, equipment (advanced mode)', text: 'On the card: «Steel» (galvanized, stainless, black, pre-painted), the outer insulation thickness in mm and «Cladding over insulation» for outdoor ducts. Under the fittings, the «Equipment» block: air handling units, heaters, fans, coolers, for which only the insulation is counted.' },
-        { title: 'Or import a spec', text: 'The «Import Excel / PDF» button reads .xlsx, .csv or a text .pdf: the site finds the header row and the columns, recognises kinds by code or name and shows every row before adding it. Rows it does not know are highlighted: pick a kind by hand or skip them.' },
+        { title: 'Or import a spec', text: 'The «Import Excel / PDF» button reads .xlsx, .csv or a text .pdf: the site finds the header row and the columns, recognises kinds by code or name and shows every row before adding it. Rows it does not know are highlighted: pick a kind by hand or skip them. A hood («зонт») without a code ЗнП / ЗнК becomes a hood by its sizes, marked «check it».' },
       ],
       phoneStep: { title: 'Buttons on the right (phone)', text: 'Round buttons at the right edge: «?» opens this help, the arrow goes back to the top. Below: the «View» button fans out the full view, medium, tiles and the sketches toggle, «+» adds a fitting (a fan of common kinds, «⋯» opens all kinds with a search).' },
       outro: 'Everything is computed in your browser and nothing is sent anywhere. The project is kept in this browser only. Have an idea or found a bug? Use «Suggest an idea» next to the title.',
@@ -542,6 +542,9 @@ export const en: Dictionary = {
     joinedShort: (n: number) => `joined from ${n} lines`,
     quantityUnreadable: 'the quantity in the file is unreadable («###»): enter it on the card',
     quantityUnreadableShort: 'quantity unreadable',
+    // «зонт» without a code ЗнП / ЗнК: the kind is read from the sizes (ADR 0149)
+    hoodByName: 'the file has a hood («зонт») without a code ЗнП / ЗнК: the type comes from the sizes in the name, check the type, sizes and height',
+    hoodByNameShort: 'hood without a code: check it',
     conflictShort: (n: number) => `sizes in the name and the columns differ (${n})`,
     another: 'Another file',
     errors: {

@@ -25,7 +25,7 @@ export interface NameParse {
   taps?: { size: NameSize; count: number }[];
 }
 
-type Family = 'straight' | 'elbow' | 'reducer' | 'cap' | 'tap' | 'tee' | 'cross' | 'offset' | 'box' | 'damper' | 'checkValve';
+type Family = 'straight' | 'elbow' | 'reducer' | 'cap' | 'tap' | 'tee' | 'cross' | 'offset' | 'box' | 'damper' | 'checkValve' | 'hood';
 
 // codes, compared in upper case; the engineer's Excel first, then this site's designations (uk and en)
 const codes: Record<string, FittingKind | Family> = {
@@ -47,7 +47,7 @@ const codes: Record<string, FittingKind | Family> = {
   RC: 'rectToRoundReducer', CTAP: 'roundTap', RTAP: 'rectTap', CAP: 'cap', CT: 'roundTee', CRT: 'roundTeeRectBranch',
   // BETA kinds (ADR 0113)
   'ПА': 'rectBox', 'КУ': 'roundOffset', 'ПУ': 'rectOffset', RA: 'rectBox', CO: 'roundOffset', RO: 'rectOffset',
-  // BETA hoods (ADR 0125): by these codes only; a «зонт» in a name alone stays a cap (ADR 0079)
+  // BETA hoods (ADR 0125); a «зонт» in a name without these codes is a hood by its sizes too (ADR 0149)
   'ЗНП': 'rectHood', 'ЗНК': 'rectHoodRoundStub', RH: 'rectHood', RHC: 'rectHoodRoundStub',
   RT: 'rectTee', RCT: 'rectTeeRoundBranch', CX: 'roundCross', CRX: 'roundCrossRectBranches', RX: 'rectCross', RCX: 'rectCrossRoundBranches',
 };
@@ -76,8 +76,15 @@ const ourValve = /дросел|дроссел|damper|(зворотн|обрат�
 // flexible duct is out of scope for v1 (CLAUDE.md): never read as a straight (ADR 0115)
 const flexible = /гнучк|гибк|flex/i;
 
-// a hood over kitchen equipment is a cap by its metal: lid A x B plus a rim (ADR 0079); the name wins over a code such as ПП
+// an exhaust hood named without its code ЗнП / ЗнК (ADR 0149, replaced the cap of ADR 0079); the name wins over a code such as ПП
 const hood = /зонт|парасольк|(?<!\p{L})hood/iu;
+
+/** True when the kind of a row comes from «зонт» in its name, not from a hood code: the import marks it «перевірте» (ADR 0149). */
+export function hoodByName(code: string | undefined, name: string | undefined): boolean {
+  if (!name || !hood.test(name)) return false;
+  const c = code ? codeOf(code) : undefined;
+  return c !== 'rectHood' && c !== 'rectHoodRoundStub';
+}
 
 // Latin letters typed in place of their Cyrillic look-alikes (KB, ПO) in a code
 const lookAlike: Record<string, string> = { A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', I: 'І', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х' };
@@ -111,12 +118,13 @@ export function parseName(name: string, withTaps = true): NameParse {
       rest = rest.replace(m[0], ' ');
     }
   }
-  // a box written as three sizes («3010х95х220Н»): the longest is its length, the other two its cross-section (ADR 0115)
+  // a box written as three sizes («3010х95х220Н»): the longest is its length, the other two its cross-section (ADR 0115);
+  // a hood («Зонт 810х350х300н») is its bottom A x B and then its height (ADR 0149)
   const box = new RegExp(String.raw`${num}\s*[xXхХ×*]\s*${num}\s*[xXхХ×*]\s*${num}`).exec(rest);
   let boxLength: number | undefined;
   if (box) {
     const v = [box[1], box[2], box[3]].map(toNum);
-    const i = v.indexOf(Math.max(...v));
+    const i = hood.test(name) ? 2 : v.indexOf(Math.max(...v));
     boxLength = v[i];
     const [w, h] = v.filter((_, k) => k !== i);
     sizes.push({ w, h });
@@ -164,6 +172,10 @@ function byShape(family: Family, sizes: NameSize[]): FittingKind | undefined {
     case 'box': return isRound(main) ? undefined : 'rectBox';
     case 'damper': return isRound(main) ? 'roundDamper' : 'rectDamper';
     case 'checkValve': return isRound(main) ? 'roundCheckValve' : 'rectCheckValve';
+    // a hood has a rect bottom: a round size beside it is the stub (ЗнК), rect sizes only are ЗнП; a round «зонт» alone is a round cap
+    case 'hood':
+      if (!sizes.some((s) => !isRound(s))) return 'roundCap';
+      return sizes.some(isRound) ? 'rectHoodRoundStub' : 'rectHood';
     case 'reducer':
       if (!other) return undefined;
       if (isRound(main) && isRound(other)) return 'roundReducer';
@@ -187,7 +199,7 @@ const isFamily = (k: FittingKind | Family): k is Family => !/^(round|rect)/.test
 export function recognizeKind(code: string | undefined, name: string | undefined, sizes: NameSize[]): FittingKind | undefined {
   const hoodCode = code ? codeOf(code) : undefined;
   if (hoodCode === 'rectHood' || hoodCode === 'rectHoodRoundStub') return hoodCode;
-  if (name && hood.test(name)) return byShape('cap', sizes);
+  if (name && hood.test(name)) return byShape('hood', sizes);
   if ((code && codeOf(code) === undefined && /^(ГВ|ГНВ)$/i.test(code.trim())) || (name && flexible.test(name))) return undefined;
   const fromCode = code ? codeOf(code) : undefined;
   if (fromCode && !isFamily(fromCode)) return fromCode;

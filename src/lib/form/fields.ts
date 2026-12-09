@@ -120,6 +120,8 @@ export interface FormRow {
   noSizes?: boolean;
   /** imported from a PDF row whose text was joined from this many wrapped lines (ADR 0100); cleared on the first edit or kind change */
   joinedLines?: number;
+  /** imported from a «зонт» named without a code ЗнП / ЗнК, its kind read from the sizes (ADR 0149); cleared on the first edit or kind change */
+  hoodByName?: boolean;
 }
 
 /** One field whose size in the fitting's name differs from the value in its column of the imported file (both in mm or degrees). */

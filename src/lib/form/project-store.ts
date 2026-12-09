@@ -69,6 +69,7 @@ function parseRow(v: unknown): FormRow | undefined {
   if (Array.isArray(v.manual)) row.manual = v.manual.filter((k): k is FieldKey => typeof k === 'string' && keys.has(k));
   if (v.preset === true) row.preset = true;
   if (v.noSizes === true) row.noSizes = true;
+  if (v.hoodByName === true) row.hoodByName = true;
   if (typeof v.joinedLines === 'number' && Number.isInteger(v.joinedLines) && v.joinedLines > 1) row.joinedLines = v.joinedLines;
   if (Array.isArray(v.sizeConflicts)) {
     const c = v.sizeConflicts.filter(
