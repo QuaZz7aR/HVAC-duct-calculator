@@ -65,3 +65,41 @@ describe('«зонт» without a code (ADR 0149)', () => {
     expect(withKind(byName, 'rectCap').hoodByName).toBeUndefined();
   });
 });
+
+// review of PR: word start, a hood code with three sizes, sizes in any order, the bottom in the columns
+describe('«зонт» edge cases (ADR 0149)', () => {
+  const k = (name: string, code?: string) => recognizeKind(code, name, parseName(name).sizes);
+  const mapping: Mapping = { header: 0, columns: { name: 0, code: 1, A: 2, B: 3, quantity: 4 }, lengthUnit: 'mm' };
+  const one = (name: string, code = '', A: number | '' = '', B: number | '' = '') =>
+    importRows([['Найменування', 'Код', 'Ширина', 'Висота', 'Кількість'], [name, code, A, B, 1]], mapping)[0];
+
+  it('does not take «горизонтальний» for a hood', () => {
+    expect(k('Відвід горизонтальний 400х200 90')).toBe('rectElbow');
+    expect(parseName('Короб горизонтальний 3010х95х220').length).toBe(3010);
+  });
+
+  it('reads three sizes of a hood with its code as bottom and height, without the mark', () => {
+    const r = one('ЗнП 1000х800х400');
+    expect(r).toMatchObject({ kind: 'rectHood', values: { width: '1000', height: '800', length: '400' } });
+    expect(r.hoodByName).toBeUndefined();
+    const named = one('ЗнК Зонт 1000х800 Д250');
+    expect(named.kind).toBe('rectHoodRoundStub');
+    expect(named.hoodByName).toBeUndefined();
+  });
+
+  it('takes the larger rect size as the bottom in any order', () => {
+    expect(one('Зонт 300х200/1000х800').values).toMatchObject({ width: '1000', height: '800', smallWidth: '300', smallHeight: '200' });
+  });
+
+  it('takes the bottom from the columns when the name gives the stub only', () => {
+    const r = one('Зонт витяжний Д250', '', 1000, 800);
+    expect(r).toMatchObject({ kind: 'rectHoodRoundStub', hoodByName: true, values: { width: '1000', height: '800', smallDiameter: '250' } });
+    expect(r.conflicts).toBeUndefined();
+  });
+
+  it('leaves a round «зонт» a cap without the mark', () => {
+    const r = one('Зонт Д400');
+    expect(r.kind).toBe('roundCap');
+    expect(r.hoodByName).toBeUndefined();
+  });
+});

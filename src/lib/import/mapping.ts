@@ -4,7 +4,7 @@ import { mToMm } from '../calc/units';
 import { applyAutoDefaults, setFieldValue } from '../form/auto-defaults';
 import { defaultValues } from '../form/defaults';
 import { initialValues, kindFields, newRow, type FieldKey, type FittingKind, type FormRow, type SizeConflict } from '../form/fields';
-import { hoodByName, parseName, recognizeKind, type NameParse, type NameSize } from './recognize';
+import { hasHoodCode, hoodByName, parseName, recognizeKind, type NameParse, type NameSize } from './recognize';
 import { rowLines, type Cell, type Table } from './xlsx';
 
 /**
@@ -238,13 +238,22 @@ const fmtMm = (v: number) => String(Math.round(v * 1000) / 1000);
 function nameSlots(kind: FittingKind, sizes: NameSize[]): Partial<Record<SizeSlot, number>> {
   const out: Partial<Record<SizeSlot, number>> = {};
   let list = sizes;
-  // a rect-to-round part (and a hood with a round stub) is keyed by its rect end, whatever order the name gives («ППК Д200/400х200»)
-  if (kind === 'rectToRoundReducer' || kind === 'rectHoodRoundStub') list = [...sizes.filter((s) => !('d' in s)), ...sizes.filter((s) => 'd' in s)];
   const put = (s: NameSize | undefined, big: SizeSlot, high: SizeSlot) => {
     if (!s) return;
     if ('d' in s) out[big] = s.d;
     else { out[big] = s.w; out[high] = s.h; }
   };
+  // a rect-to-round part is keyed by its rect end, whatever order the name gives («ППК Д200/400х200»)
+  if (kind === 'rectToRoundReducer') list = [...sizes.filter((s) => !('d' in s)), ...sizes.filter((s) => 'd' in s)];
+  // a hood: the larger rect size is the bottom, a round size the stub, in any order of the name (ADR 0149); a round size alone
+  // is the stub of a bottom given in the size columns
+  if (kind === 'rectHood' || kind === 'rectHoodRoundStub') {
+    const rects = sizes.filter((s): s is { w: number; h: number } => !('d' in s)).sort((x, y) => y.w * y.h - x.w * x.h);
+    const rounds = sizes.filter((s) => 'd' in s);
+    put(rects[0], 'A', 'B');
+    put(kind === 'rectHood' ? rects[1] : rounds[0], 'a', 'b');
+    return out;
+  }
   put(list[0], 'A', 'B');
   put(list[1], 'a', 'b');
   return out;
@@ -285,14 +294,18 @@ export function importRows(table: Table, mapping: Mapping): ImportRow[] {
     }
     const name = text(get(r, 'name'));
     const code = text(get(r, 'code'));
-    const parsed = parseName(name);
+    const parsed = parseName(name, true, hasHoodCode(code || undefined, name));
     const cells: Partial<Record<SizeSlot, number>> = {};
     for (const s of ['A', 'B', 'a', 'b', 'l', 'R', 'angle', 'L'] as Exclude<SizeSlot, 'H' | 'P' | 'O'>[]) {
       const v = cellNumber(get(r, s));
       if (v !== undefined && v > 0) cells[s] = s === 'L' ? toMm(v) : v;
     }
     // round or rect: from the sizes in the name, else from the size columns (B filled = rect)
-    const shapes = parsed.sizes.length ? parsed.sizes : columnShapes(cells);
+    let shapes = parsed.sizes.length ? parsed.sizes : columnShapes(cells);
+    // a hood named with its stub only («Зонт Д250») and its bottom in the columns A x B (ADR 0149)
+    if (hoodByName(code || undefined, name || undefined) && cells.A !== undefined && cells.B !== undefined && shapes.every((s) => 'd' in s)) {
+      shapes = [{ w: cells.A, h: cells.B }, ...shapes];
+    }
     const kind = recognizeKind(code || undefined, name || undefined, shapes)
       // a code-less row with a bare code as its name («СНВ» in the name column of the template) still has its sizes in the columns
       ?? (code ? undefined : recognizeKind(undefined, filled.map(text).find((t) => isCode(t)), shapes));
@@ -321,7 +334,8 @@ export function importRows(table: Table, mapping: Mapping): ImportRow[] {
       out.push({ ...base, status, quantity, position, raw, ...flag, ...taps });
       continue;
     }
-    const guess = hoodByName(code || undefined, name || undefined) ? { hoodByName: true } : {};
+    // a round «зонт» stays a cap as before; only a hood read from the name is marked
+    const guess = /Hood/.test(kind) && hoodByName(code || undefined, name || undefined) ? { hoodByName: true } : {};
     out.push({ ...withKind({ ...base, quantity, position, raw, status: 'unknown', ...flag, ...taps }, kind), ...guess });
   }
   return out;

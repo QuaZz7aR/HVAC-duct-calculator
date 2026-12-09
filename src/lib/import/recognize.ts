@@ -77,13 +77,20 @@ const ourValve = /дросел|дроссел|damper|(зворотн|обрат�
 const flexible = /гнучк|гибк|flex/i;
 
 // an exhaust hood named without its code ЗнП / ЗнК (ADR 0149, replaced the cap of ADR 0079); the name wins over a code such as ПП
-const hood = /зонт|парасольк|(?<!\p{L})hood/iu;
+// at the start of a word, so «горизонтальний» is not a hood
+const hood = /(?<!\p{L})(зонт|парасольк|hood)/iu;
 
-/** True when the kind of a row comes from «зонт» in its name, not from a hood code: the import marks it «перевірте» (ADR 0149). */
+const isHoodKind = (k: FittingKind | Family | undefined) => k === 'rectHood' || k === 'rectHoodRoundStub';
+
+/** True when the code cell or the first word of the name is a hood code (ЗнП, ЗнК, RH, RHC). */
+export function hasHoodCode(code: string | undefined, name: string | undefined): boolean {
+  const first = name?.trim().split(/[\s,;()]+/)[0];
+  return isHoodKind(code ? codeOf(code) : undefined) || isHoodKind(first ? codeOf(first) : undefined);
+}
+
+/** True when a row's hood kind comes from «зонт» in its name, not from a hood code: the import marks it «перевірте» (ADR 0149). */
 export function hoodByName(code: string | undefined, name: string | undefined): boolean {
-  if (!name || !hood.test(name)) return false;
-  const c = code ? codeOf(code) : undefined;
-  return c !== 'rectHood' && c !== 'rectHoodRoundStub';
+  return !!name && hood.test(name) && !hasHoodCode(code, name);
 }
 
 // Latin letters typed in place of their Cyrillic look-alikes (KB, ПO) in a code
@@ -104,7 +111,7 @@ const sizeRe = new RegExp(String.raw`(?:(?<!\p{L})[ДдDdØø⌀Ф]\s*${num})|(?
 const toNum = (s: string) => Number(s.replace(',', '.'));
 
 /** Sizes, angle and length written in a name such as «КО 90 Д150», «ППК Д200/400х200», «550х350/500х300 l150мм». */
-export function parseName(name: string, withTaps = true): NameParse {
+export function parseName(name: string, withTaps = true, hoodRow = false): NameParse {
   const sizes: NameSize[] = [];
   let rest = name;
   // the taps of an adapter or box (ADR 0139): «[N] врезк… [-] Д150 | 400х150h»; a name that starts with the tap word is a standalone tap
@@ -124,7 +131,7 @@ export function parseName(name: string, withTaps = true): NameParse {
   let boxLength: number | undefined;
   if (box) {
     const v = [box[1], box[2], box[3]].map(toNum);
-    const i = hood.test(name) ? 2 : v.indexOf(Math.max(...v));
+    const i = hoodRow || hood.test(name) || hasHoodCode(undefined, name) ? 2 : v.indexOf(Math.max(...v));
     boxLength = v[i];
     const [w, h] = v.filter((_, k) => k !== i);
     sizes.push({ w, h });
