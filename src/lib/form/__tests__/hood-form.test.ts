@@ -40,10 +40,10 @@ describe('exhaust hood in the form (BETA, ADR 0125)', () => {
     if (!bad.ok) expect(bad.issues.map((i) => i.code)).toContain('skirt.negative');
   });
 
-  it('is imported by its codes, which win over «зонт» in the name; the name alone stays a cap (ADR 0079)', () => {
+  it('is imported by its codes, which win over «зонт» in the name; the name alone is a hood by its sizes (ADR 0149)', () => {
     expect(recognizeKind('ЗнП', 'Зонт 1000х800', [{ w: 1000, h: 800 }])).toBe('rectHood');
     expect(recognizeKind('ЗНК', 'Зонт 1000х800 + Д250', [{ w: 1000, h: 800 }, { d: 250 }])).toBe('rectHoodRoundStub');
     expect(recognizeKind('RH', undefined, [])).toBe('rectHood');
-    expect(recognizeKind(undefined, 'Зонт 810х350х300н', [{ w: 810, h: 350 }])).toBe('rectCap');
+    expect(recognizeKind(undefined, 'Зонт 810х350х300н', [{ w: 810, h: 350 }])).toBe('rectHood');
   });
 });
