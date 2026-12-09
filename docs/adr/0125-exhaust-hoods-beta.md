@@ -1,6 +1,6 @@
 # 0125. Exhaust hoods (зонт) as a beta from open formulas
 
-Status: Accepted (beta)
+Status: Accepted (beta); the import of a «зонт» without a code superseded by [0149](0149-hood-by-name-imported-as-a-hood.md)
 Date: 2026-11-27
 Source: owner, 2026-11-27, from the talk with the engineer's friend: "добавить позицию расчет вытяжных зонтов, на них утеплители не нужны"
 

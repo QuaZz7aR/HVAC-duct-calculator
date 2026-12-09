@@ -42,6 +42,7 @@ export function setFieldValue(row: FormRow, key: FieldKey, value: string, config
   // an edited field settles an import conflict on it (ADR 0073)
   if (next.noSizes) next = { ...next, noSizes: undefined };
   if (next.joinedLines) next = { ...next, joinedLines: undefined };
+  if (next.hoodByName) next = { ...next, hoodByName: undefined };
   if (row.sizeConflicts?.some((c) => c.field === key)) {
     const rest = row.sizeConflicts.filter((c) => c.field !== key);
     next = { ...next, sizeConflicts: rest.length ? rest : undefined };

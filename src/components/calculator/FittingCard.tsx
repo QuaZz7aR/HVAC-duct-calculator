@@ -117,6 +117,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
           <span className="block truncate font-mono text-xs text-muted">{summary}</span>
           {row.noSizes && <span className="block truncate text-xs text-amber-700 dark:text-amber-400" title={dict.import.noSizes}>⚠ {dict.import.noSizesShort}</span>}
           {row.joinedLines && <span className="block truncate text-xs text-amber-700 dark:text-amber-400" title={dict.import.joined(row.joinedLines)}>⚠ {dict.import.joinedShort(row.joinedLines)}</span>}
+          {row.hoodByName && <span className="block truncate text-xs text-amber-700 dark:text-amber-400" title={dict.import.hoodByName}>⚠ {dict.import.hoodByNameShort}</span>}
           {row.sizeConflicts && row.sizeConflicts.length > 0 && (
             <span className="block truncate text-xs text-amber-700 dark:text-amber-400" title={row.sizeConflicts.map((c) => dict.import.conflict(dict.fields[c.field], c.name, c.column)).join("\n")}>
               ⚠ {dict.import.conflictShort(row.sizeConflicts.length)}
@@ -292,6 +293,7 @@ export function FittingCard({ row, index, position, first, last, onMove, onDragS
       {outcome?.ok && <WarningList warnings={outcome.result.warnings} />}
       {row.noSizes && <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">⚠ {dict.import.noSizes}</p>}
       {row.joinedLines && <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">⚠ {dict.import.joined(row.joinedLines)}</p>}
+      {row.hoodByName && <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">⚠ {dict.import.hoodByName}</p>}
       {row.sizeConflicts && (
         <ul aria-label={dict.warnings.title} className="mt-2 space-y-0.5 text-sm text-amber-700 dark:text-amber-400">
           {row.sizeConflicts.map((c) => <li key={c.field}>⚠ {dict.import.conflict(dict.fields[c.field], c.name, c.column)}</li>)}

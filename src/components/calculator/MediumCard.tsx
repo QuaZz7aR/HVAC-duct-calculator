@@ -89,6 +89,7 @@ export function MediumCard({ row, position, first, last, outcome, handle, justAd
             <span className="text-muted">{position}.</span> {kindTitle(row.kind, dict)}
             {row.noSizes && <span className={warn} title={dict.import.noSizes}>⚠ {dict.import.noSizesShort}</span>}
             {row.joinedLines && <span className={warn} title={dict.import.joined(row.joinedLines)}>⚠ {dict.import.joinedShort(row.joinedLines)}</span>}
+            {row.hoodByName && <span className={warn} title={dict.import.hoodByName}>⚠ {dict.import.hoodByNameShort}</span>}
             {row.sizeConflicts && row.sizeConflicts.length > 0 && <span className={warn}>⚠ {dict.import.conflictShort(row.sizeConflicts.length)}</span>}
           </span>
         </div>
